@@ -6,16 +6,20 @@ const nextConfig: NextConfig = {
     AGENT_API_URL: process.env.AGENT_API_URL,
   },
   async rewrites() {
-    return [
-      {
-        source: "/prototype",
-        destination: "/prototype.html",
-      },
-      {
-        source: "/blueprint",
-        destination: "/blueprint.html",
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/prototype",
+          destination: "/prototype.html",
+        },
+        {
+          source: "/blueprint",
+          destination: "/blueprint.html",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   turbopack: {
     rules: {
