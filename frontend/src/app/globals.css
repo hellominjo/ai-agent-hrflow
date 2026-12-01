@@ -147,6 +147,76 @@ body {
   color: white;
 }
 
+.hr-splash-mark {
+  animation: hr-splash-float 2.8s ease-in-out infinite;
+}
+
+.hr-splash-diamond {
+  animation: hr-splash-pulse 1.8s ease-in-out infinite;
+}
+
+.hr-splash-title,
+.hr-splash-subtitle,
+.hr-splash-action {
+  animation: hr-splash-rise 0.65s ease-out both;
+}
+
+.hr-splash-title {
+  animation-delay: 0.12s;
+}
+
+.hr-splash-subtitle {
+  animation-delay: 0.24s;
+}
+
+.hr-splash-action {
+  animation-delay: 0.36s;
+}
+
+@keyframes hr-splash-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes hr-splash-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes hr-splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-splash-mark,
+  .hr-splash-diamond,
+  .hr-splash-title,
+  .hr-splash-subtitle,
+  .hr-splash-action {
+    animation: none;
+  }
+}
+
 .hr-card {
   border: 1px solid var(--hr-border);
   border-radius: 16px;
@@ -302,6 +372,17 @@ body {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.3px;
+}
+
+.hr-policy-home-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hr-policy-home-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .hr-brand-icon {

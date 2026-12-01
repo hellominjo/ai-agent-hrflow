@@ -2,6 +2,7 @@
 "use client";
 
 import { Settings } from "lucide-react";
+import Link from "next/link";
 
 interface PolicyHeroProps {
   onSettings: () => void;
@@ -14,13 +15,17 @@ export default function PolicyHero({
     <section className="hr-policy-hero">
 
       <header className="hr-policy-header">
-        <div className="hr-onboarding-brand">
+        <Link
+          href="/"
+          className="hr-onboarding-brand hr-policy-home-link"
+          aria-label="HR Flow 홈으로 이동"
+        >
           <div className="hr-brand-icon">
             <span />
           </div>
 
           <span>HR FLOW AGENT</span>
-        </div>
+        </Link>
 
         <button
           type="button"
