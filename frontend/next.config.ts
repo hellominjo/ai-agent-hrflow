@@ -10,11 +10,11 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         {
           source: "/prototype",
-          destination: "/prototype.html",
+          destination: "/Prototype.html",
         },
         {
           source: "/blueprint",
-          destination: "/blueprint.html",
+          destination: "/Blueprint.html",
         },
       ],
       afterFiles: [],
