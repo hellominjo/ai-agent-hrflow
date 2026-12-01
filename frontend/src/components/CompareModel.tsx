@@ -18,7 +18,7 @@ type Result = {
 type MetricKey = "accuracy" | "faithfulness" | "latency" | "total_tokens";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  process.env.AGENT_API_URL || "http://localhost:8000";
 
 const FIELD_CLASS =
   "w-full rounded-2xl border border-line-strong bg-transparent p-4 text-sm text-fg outline-none placeholder:text-subtle focus:border-accent-line";
