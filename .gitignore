@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+node_modules/
+.next/
+fine-tuning/models/hr-flow-lora/adapter_model.safetensors

@@ -1,0 +1,15 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+
+openai==3.60.0
+supabase==2.34.1
+httpx==0.28.1
+requests==2.34.2
+
+pydantic==2.14.4
+pydantic-settings==2.16.3
+
+pymupdf==2.2
+langchain-text-splitters==1.2.0
