@@ -14,7 +14,7 @@ import {
 import ComparisonPlayground from "@/components/CompareModel";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  process.env.AGENT_API_URL || "http://localhost:8000";
 
 /* ---------- types ---------- */
 

@@ -120,7 +120,7 @@ export default function PolicyChat() {
 
         <div>
           <h2>인사규정 Q&A</h2>
-          <p>Policy Agent · RAG 기반 규정 검색</p>
+          <p>Policy Agent · RAG 규정 검색</p>
         </div>
 
       </header>

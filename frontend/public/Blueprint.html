@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko" data-ui="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HR Flow Agent — UI/UX 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Board chrome (theme-aware) ===== */
+:root{
+  --board-bg:#F7F8FC; --board-ink:#161A2E; --board-ink2:#6B7280; --board-card:#FFFFFF; --board-line:#E8EAF2;
+  --primary-deep:#3E3494; --primary:#5B4FE0; --primary-light:#7C72EA; --primary-rgb:91,79,224;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-ui="light"]){--board-bg:#14171F;--board-ink:#ECEEF4;--board-ink2:#A4AAB8;--board-card:#1E2230;--board-line:#2E3446}
+}
+html[data-theme="A"]{--primary-deep:#0B5F59;--primary:#12A594;--primary-light:#4FC7B8;--primary-rgb:18,165,148}
+html[data-theme="B"]{--primary-deep:#1D3A8A;--primary:#2F6BFF;--primary-light:#6B97FF;--primary-rgb:47,107,255}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:var(--board-bg);color:var(--board-ink);font-family:'Pretendard','Noto Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 20px;background:color-mix(in srgb,var(--board-card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--board-line)}
+.nav b{font-size:14px;margin-right:10px;display:flex;align-items:center;gap:8px}
+.nav b i{width:22px;height:22px;border-radius:7px;background:linear-gradient(160deg,var(--primary-deep),var(--primary-light));color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.nav a{font-size:13px;font-weight:500;color:var(--board-ink2);text-decoration:none;padding:6px 12px;border-radius:999px}
+.nav a:hover{background:var(--board-card);color:var(--board-ink)}
+.nav .sp{flex:1}
+.seg{display:inline-flex;background:var(--board-card);border:1px solid var(--board-line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--board-ink2);font-size:12px;font-weight:500;padding:5px 11px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--primary);color:#fff}
+.seg-label{font-size:12px;color:var(--board-ink2);margin-right:2px}
+section.blk{padding:56px 24px}
+.wrap{max-width:1280px;margin:0 auto}
+.h2{font-size:22px;font-weight:700;margin:0 0 6px}
+.lead{color:var(--board-ink2);font-size:14px;margin:0 0 28px;line-height:1.7}
+.cover{background:linear-gradient(145deg,var(--primary-deep),var(--primary) 58%,var(--primary-light));color:#fff;padding:72px 24px 0;text-align:center;overflow:hidden}
+.cover .cmark{width:108px;height:108px;border-radius:30px;margin:0 auto;background:rgba(255,255,255,.16);color:#fff;font-size:56px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(22,26,46,.24)}
+.cover > h1{font-size:clamp(38px,6.4vw,64px);font-weight:800;letter-spacing:.01em;margin:26px 0 14px;color:#fff}
+.cover > p{color:rgba(255,255,255,.82);font-size:clamp(14px,1.7vw,19px);line-height:1.7;margin:0 auto 46px;max-width:780px}
+.phones{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,2vw,28px)}
+.bezel{background:#161A2E;border-radius:38px;padding:6px;box-shadow:0 24px 48px rgba(62,52,148,.3);flex:none}
+.bezel-in{border-radius:32px;overflow:hidden;position:relative}
+.phones .bezel:nth-child(1),.phones .bezel:nth-child(3){margin-top:36px}
+.cover-spacer{height:64px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:34px}
+.flow .fc{background:var(--board-card);border:1px solid var(--board-line);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:500}
+.flow .ar{color:var(--board-ink2);font-size:13px}
+.row-t{font-size:13px;font-weight:700;color:var(--board-ink2);margin:34px 0 12px;letter-spacing:.02em}
+.row{display:flex;gap:28px;overflow-x:auto;padding:4px 4px 22px}
+.fr{flex:none}
+.fr .lab{font-size:12px;font-weight:700;color:var(--board-ink2);margin-bottom:8px}
+.fw{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 2px 14px rgba(62,52,148,.16);background:#fff}
+.sc{transform-origin:top left}
+.proto{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.dev{background:#161A2E;border-radius:48px;padding:10px;box-shadow:0 24px 48px rgba(62,52,148,.3);position:relative}
+.dev-in{border-radius:40px;overflow:hidden;position:relative;width:390px;height:844px;background:#fff}
+.side{max-width:360px;flex:1;min-width:260px}
+.side h3{margin:0 0 8px;font-size:16px}
+.side p{color:var(--board-ink2);font-size:13px;line-height:1.7;margin:0 0 14px}
+.sl{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.sl button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--board-card);border:1px solid var(--board-line);color:var(--board-ink);border-radius:12px;padding:9px 12px;font-size:13px;cursor:pointer}
+.sl button.on{border-color:var(--primary);box-shadow:0 0 0 2px rgba(var(--primary-rgb),.18)}
+.sl button small{color:var(--board-ink2);font-size:11px}
+.tgl{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.tgl input{accent-color:var(--primary)}
+.rst{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.dsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{background:var(--board-card);border:1px solid var(--board-line);border-radius:14px;overflow:hidden;font-size:12px}
+.sw i{display:block;height:54px}
+.sw div{padding:8px 10px}
+.sw b{display:block;font-size:12px}
+.sw span{color:var(--board-ink2);font-size:11px}
+.tcard{background:var(--board-card);border:1px solid var(--board-line);border-radius:16px;padding:18px 20px}
+.tr{display:flex;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px dashed var(--board-line)}
+.tr:last-child{border:0}
+.tr code{width:150px;flex:none;font-size:11px;color:var(--board-ink2)}
+.three{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.foot{padding:32px 24px 48px;color:var(--board-ink2);font-size:12px;text-align:center;line-height:1.8}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;background:#161A2E;color:#fff;font-size:12.5px;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:300}
+.toast.on{opacity:1}
+.hot [data-go],.hot [data-act]{outline:2px dashed #FFB020;outline-offset:2px}
+
+
+/* ===== UX case study blocks ===== */
+section.cs{padding:56px 24px;--section-point:var(--primary)}
+section.cs.alt{background:color-mix(in srgb,var(--primary) 10%,var(--board-bg))}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--section-point,var(--primary));margin-bottom:8px}
+.cs-grid{display:grid;gap:14px;margin-bottom:6px}
+.cs-grid.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.cs-grid.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.cs-grid.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.cs-card{background:var(--board-card);border:1px solid var(--board-line);border-radius:16px;padding:18px 20px;font-size:13.5px;line-height:1.7}
+.cs-card > b{display:block;font-size:15px;margin-bottom:6px}
+.cs-card p{margin:4px 0;color:var(--board-ink2)}
+.cs-card ul,.cs-card ol{margin:6px 0 0;padding-left:18px;color:var(--board-ink2)}
+.cs-card li{margin:3px 0}
+.cs-card li b{color:var(--board-ink)}
+.cs-card .ic{font-size:22px;margin-bottom:6px}
+.cs-quote{margin:22px 0 4px;padding:20px 24px;border-radius:16px;background:linear-gradient(160deg,var(--primary-deep),var(--primary) 60%,var(--primary-light));color:#fff;font-size:clamp(15px,2vw,20px);font-weight:500;line-height:1.7}
+.cs-quote b{font-weight:800}
+.kpi{background:var(--board-card);border:1px solid var(--board-line);border-radius:16px;padding:18px 20px}
+.kpi b{display:block;font-size:30px;font-weight:800;color:var(--section-point,var(--primary));letter-spacing:-.01em}
+.kpi span{font-size:12.5px;color:var(--board-ink2)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#FFF3D6;color:#9A6200;vertical-align:middle;margin-left:4px}
+.tag.real{background:#E3F7EC;color:#1F8F5A;margin:0 0 6px 0}
+.cs-card.fix .tag{margin:0 0 6px 0}
+.qs{counter-reset:q;list-style:none;padding:0 !important}
+.qs li{counter-increment:q;padding:8px 0 8px 34px;position:relative;border-bottom:1px dashed var(--board-line)}
+.qs li:last-child{border:0}
+.qs li:before{content:counter(q);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:7px;background:var(--section-point,var(--primary));color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bar{display:grid;grid-template-columns:116px 1fr 44px;align-items:center;gap:10px;margin:9px 0;font-size:12.5px}
+.bar span{color:var(--board-ink2)}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--section-point,var(--primary))}
+.bar em{font-style:normal;font-weight:700;font-size:12px}
+.persona{background:var(--board-card);border:1px solid var(--board-line);border-radius:18px;padding:20px;font-size:13px;line-height:1.7}
+.persona .ph{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.persona .pa{width:48px;height:48px;border-radius:50%;background:var(--section-point,var(--primary));color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.persona .ph b{font-size:16px;display:block}
+.persona .ph small{color:var(--board-ink2)}
+.persona .pq{font-size:14px;font-weight:500;color:var(--board-ink);background:var(--bg-quote,rgba(91,79,224,.08));border-radius:12px;padding:10px 12px;margin:8px 0}
+.persona h5{margin:12px 0 2px;font-size:11px;letter-spacing:.08em;color:var(--section-point,var(--primary))}
+.persona p,.persona ul{margin:2px 0;color:var(--board-ink2)}
+.persona ul{padding-left:18px}
+.hy{background:var(--board-card);border:1px solid var(--board-line);border-radius:16px;overflow:hidden}
+.hr{display:grid;grid-template-columns:48px 1.2fr 1.3fr 1fr;gap:16px;padding:14px 18px;border-top:1px solid var(--board-line);font-size:13px;line-height:1.65}
+.hr:first-child{border-top:0}
+.hr.hh{background:color-mix(in srgb,var(--section-point,var(--primary)) 8%,var(--board-card));font-weight:700;font-size:12px;color:var(--board-ink2)}
+.hr b{color:var(--section-point,var(--primary));font-size:15px}
+.hr span{color:var(--board-ink2)}
+.hr.hh span{color:var(--board-ink2)}
+@media (max-width:860px){.hr{grid-template-columns:40px 1fr}.hr.hh{display:none}.hr span:nth-child(3):before{content:"디자인 · ";font-weight:700}.hr span:nth-child(4):before{content:"검증 · ";font-weight:700}}
+.tbl2{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+.tbl2 th{text-align:left;font-size:11.5px;color:var(--board-ink2);font-weight:700;padding:10px 8px;border-bottom:1px solid var(--board-line)}
+.tbl2 td{padding:10px 8px;border-bottom:1px dashed var(--board-line);vertical-align:top;color:var(--board-ink2)}
+.tbl2 td:first-child{color:var(--board-ink);font-weight:500}
+.tbl2 tr:last-child td{border:0}
+.cap2{font-size:12px;color:var(--board-ink2);margin-top:8px}
+
+/* ===== ORIGINAL PROTOTYPE CSS (AFbi6…), scoped under .v1 ===== */
+.v1{
+    --violet-deep:#3E3494;
+    --violet:#5B4FE0;
+    --violet-light:#7C72EA;
+    --blue:#2F6BFF;
+    --ink:#161A2E;
+    --ink-soft:#6B7280;
+    --bg-outer:#EDEBF9;
+    --card:#FFFFFF;
+    --line:#ECEAF6;
+    --chip-bg:#EEF1FF;
+    --chip-ink:#4B3FA0;
+    --warn:#B4633A;
+    --warn-bg:#FBEEE6;
+    --ok:#2E9E6B;
+  }
+.v1 *{box-sizing:border-box;}
+.v1 .phone{
+    width:100%;
+    max-width:430px;
+    background:var(--card);
+    border-radius:28px;
+    box-shadow:0 30px 60px rgba(62,52,148,0.22), 0 2px 8px rgba(62,52,148,0.10);
+    overflow:hidden;
+    display:none;
+    flex-direction:column;
+    min-height:780px;
+  }
+.v1 .phone.active{display:flex;}
+.v1 .fullscreen-flow{
+    position:fixed; inset:0; z-index:100;
+    display:flex;
+  }
+.v1 .fscreen{display:none; flex-direction:column; flex:1; width:100%; height:100%;}
+.v1 .fscreen.active{display:flex;}
+.v1 .screen{display:none; flex-direction:column; flex:1;}
+.v1 .screen.active{display:flex;}
+.v1 .id-splash{
+    background:linear-gradient(160deg, var(--violet-deep), var(--violet) 55%, var(--violet-light));
+    color:#fff;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+.v1 .splash-inner{display:flex; flex-direction:column; align-items:center; gap:18px;}
+.v1 .splash-mark{
+    width:108px; height:108px; border-radius:30px;
+    background:rgba(255,255,255,0.16);
+    display:flex; align-items:center; justify-content:center;
+    font-size:56px;
+    animation:splash-pulse 1.6s ease-in-out infinite;
+  }
+@keyframes splash-pulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.08); opacity:0.82; }
+  }
+.v1 .splash-title{font-size:21px; font-weight:800; letter-spacing:0.02em; margin-top:4px;}
+.v1 .splash-sub{font-size:13px; opacity:0.78; margin-top:-10px;}
+.v1 .splash-dots{display:flex; gap:5px; margin-top:10px;}
+.v1 .splash-dots span{width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,0.5); animation:splash-dot 1.2s ease-in-out infinite;}
+.v1 .splash-dots span:nth-child(2){animation-delay:0.15s;}
+.v1 .splash-dots span:nth-child(3){animation-delay:0.3s;}
+@keyframes splash-dot{ 0%,100%{opacity:0.35;} 50%{opacity:1;} }
+.v1 .ob-screen{
+    background:linear-gradient(160deg, var(--violet-deep), var(--violet) 60%, var(--violet-light));
+    color:#fff;
+    padding:0;
+  }
+.v1 .ob-top{
+    display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; opacity:0.9; letter-spacing:0.02em;
+    padding:24px 26px 0; justify-content:space-between; flex-shrink:0;
+  }
+.v1 .ob-mark{width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:14px;}
+.v1 .ob-carousel-wrap{position:relative; flex:1; display:flex; min-height:0;}
+.v1 .ob-carousel{
+    flex:1; display:flex; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; touch-action:pan-x;
+  }
+.v1 .ob-carousel::-webkit-scrollbar{display:none;}
+.v1 .ob-page{
+    flex:0 0 100%; width:100%; scroll-snap-align:start;
+    display:flex; flex-direction:column;
+    padding:26px 26px 10px;
+  }
+.v1 .ob-arrow{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:34px; height:34px; border-radius:50%; border:none;
+    background:rgba(255,255,255,0.18); color:#fff; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; z-index:5;
+  }
+.v1 .ob-arrow:disabled{opacity:0; pointer-events:none;}
+.v1 .ob-arrow.prev{left:10px;}
+.v1 .ob-arrow.next{right:10px;}
+.v1 .ob-hero h1{font-size:26px; line-height:1.32; font-weight:800; margin:0 0 14px; letter-spacing:-0.01em;}
+.v1 .ob-hero p{font-size:14px; line-height:1.6; opacity:0.88; margin:0; max-width:36ch;}
+.v1 .ob-concept{align-items:flex-start; justify-content:flex-start; text-align:left;}
+.v1 .ob-illust{
+    width:44px; height:44px; border-radius:13px;
+    background:rgba(255,255,255,0.16);
+    display:flex; align-items:center; justify-content:center;
+    font-size:21px; margin-bottom:22px;
+  }
+.v1 .ob-concept-title{font-size:26px; font-weight:800; line-height:1.32; margin:0 0 14px; letter-spacing:-0.01em;}
+.v1 .ob-concept-desc{font-size:14px; line-height:1.6; opacity:0.88; max-width:36ch;}
+.v1 .ob-dots{display:flex; justify-content:center; gap:6px; padding:4px 0 2px; flex-shrink:0;}
+.v1 .ob-dots span{cursor:pointer; padding:6px 2px;}
+.v1 .ob-dots span::before{content:""; display:block; width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.35); transition:width 0.2s, background 0.2s;}
+.v1 .ob-dots span.on::before{background:#fff; width:18px; border-radius:4px;}
+.v1 .ob-bottom{padding:16px 26px 28px; flex-shrink:0;}
+.v1 .ob-cta{
+    width:100%;
+    background:#fff; color:var(--violet-deep);
+    border:none; border-radius:14px; padding:16px; font-size:15px; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+.v1 .ob-skip{
+    background:none; border:none; color:rgba(255,255,255,0.75); font-size:12.5px; font-weight:600;
+    cursor:pointer; font-family:inherit; padding:4px;
+  }
+.v1 .id-home{padding:0;}
+.v1 .home-hero{
+    background:linear-gradient(160deg, var(--violet-deep), var(--violet) 60%, var(--violet-light));
+    color:#fff; padding:22px 22px 26px; flex-shrink:0;
+  }
+.v1 .home-hero-top{display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; opacity:0.9; margin-bottom:20px;}
+.v1 .hero-settings-btn{
+    width:32px; height:32px; border-radius:10px; border:none; background:rgba(255,255,255,0.16); color:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px;
+  }
+.v1 .settings-btn{
+    width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px;
+  }
+.v1 .home-hero h1{font-size:22px; line-height:1.32; font-weight:800; margin:0 0 12px; letter-spacing:-0.01em;}
+.v1 .home-hero p{font-size:13.5px; line-height:1.6; opacity:0.88; margin:0; max-width:38ch;}
+.v1 .chip{
+    font-size:12px; font-weight:600; color:var(--chip-ink); background:var(--chip-bg);
+    border:none; border-radius:20px; padding:8px 13px; cursor:pointer; font-family:inherit;
+  }
+.v1 .home-footer-nav{
+    margin-top:auto; display:flex; border-top:1px solid var(--line); padding:10px 22px;
+  }
+.v1 .home-footer-nav button{
+    flex:1; background:none; border:none; font-family:inherit; font-size:11px; font-weight:700;
+    color:var(--ink-soft); padding:8px 0; cursor:pointer;
+  }
+.v1 .home-footer-nav button.active{color:var(--violet);}
+.v1 .chat-screen{flex-direction:column; flex:1;}
+.v1 .chat-head{
+    display:flex; align-items:center; gap:10px; padding:18px 20px 14px; border-bottom:1px solid var(--line);
+  }
+.v1 .back-btn{
+    width:32px; height:32px; border-radius:10px; border:1px solid var(--line); background:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px; color:var(--violet);
+  }
+.v1 .chat-head .titles{flex:1;}
+.v1 .chat-head .titles .t1{font-size:14.5px; font-weight:800;}
+.v1 .chat-head .titles .t2{font-size:11px; color:var(--ink-soft); margin-top:1px;}
+.v1 .source-panel{padding:14px 20px; border-bottom:1px solid var(--line); background:#FAFAFD;}
+.v1 .source-panel textarea{
+    width:100%; min-height:70px; border:1px solid var(--line); border-radius:10px; padding:9px 11px;
+    font-size:12.5px; font-family:inherit; resize:vertical; background:#fff; color:var(--ink);
+  }
+.v1 .source-panel .row{display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap;}
+.v1 .source-panel .row button{
+    font-size:11.5px; font-weight:700; border:none; border-radius:8px; padding:7px 11px; cursor:pointer; font-family:inherit;
+  }
+.v1 .btn-ghost{background:var(--chip-bg); color:var(--chip-ink);}
+.v1 .btn-solid{background:var(--violet); color:#fff;}
+.v1 .meta-text{font-size:11px; color:var(--ink-soft);}
+.v1 .messages{flex:1; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; gap:14px;}
+.v1 .msg{max-width:88%; display:flex; gap:8px; align-items:flex-start;}
+.v1 .msg.user{align-self:flex-end; flex-direction:row-reverse;}
+.v1 .msg .av{width:26px; height:26px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; font-weight:800;}
+.v1 .msg.user .av{background:var(--blue);}
+.v1 .msg.agent .av{background:linear-gradient(160deg, var(--violet), var(--violet-light));}
+.v1 .bubble{padding:11px 14px; border-radius:14px; font-size:13.5px; line-height:1.6;}
+.v1 .msg.user .bubble{background:var(--violet); color:#fff; border-top-right-radius:4px;}
+.v1 .msg.agent .bubble{background:#F4F4FA; color:var(--ink); border-top-left-radius:4px;}
+.v1 .bubble.thinking{font-style:italic; color:var(--ink-soft);}
+.v1 .bubble.error{background:var(--warn-bg); color:var(--warn);}
+.v1 .structured{background:#F4F4FA; border-radius:14px; border-top-left-radius:4px; padding:14px 16px; font-size:13.5px; line-height:1.6; max-width:100%;}
+.v1 .structured .conclusion{font-weight:800; margin-bottom:8px;}
+.v1 .structured .block{margin-top:11px;}
+.v1 .structured .block h4{margin:0 0 6px; font-size:10.5px; font-weight:800; color:var(--ink-soft); letter-spacing:0.02em; text-transform:none;}
+.v1 .cite{display:inline-block; font-size:11px; color:var(--chip-ink); background:var(--chip-bg); padding:2px 8px; border-radius:20px; margin:2px 4px 0 0;}
+.v1 table.calc{width:100%; border-collapse:collapse; font-size:12.5px;}
+.v1 table.calc td{padding:5px 3px; border-bottom:1px dashed var(--line);}
+.v1 table.calc td:last-child{text-align:right; font-variant-numeric:tabular-nums;}
+.v1 table.calc tr.total td{font-weight:800; border-bottom:none; border-top:1px solid var(--line); padding-top:7px;}
+.v1 table.calc tr.neg td:last-child{color:var(--warn);}
+.v1 .msg-actions{display:flex; gap:6px; margin-top:10px;}
+.v1 .msg-actions button{
+    font-size:11px; font-weight:700; border:1px solid var(--line); background:#fff; border-radius:8px;
+    padding:6px 10px; cursor:pointer; font-family:inherit; color:var(--ink);
+  }
+.v1 .msg-actions button.primary{background:var(--blue); color:#fff; border-color:var(--blue);}
+.v1 .chips-row{padding:10px 20px; display:flex; gap:8px; flex-wrap:wrap; border-top:1px solid var(--line);}
+.v1 form.composer{display:flex; gap:8px; padding:14px 20px; border-top:1px solid var(--line);}
+.v1 form.composer input{flex:1; border:1px solid var(--line); background:#FAFAFD; color:var(--ink); border-radius:12px; padding:12px 14px; font-size:13.5px; font-family:inherit;}
+.v1 form.composer button{background:var(--violet); color:#fff; border:none; border-radius:12px; padding:0 18px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit;}
+.v1 .payroll-table{width:100%; border-collapse:collapse;}
+.v1 .payroll-table th{font-size:10.5px; color:var(--ink-soft); text-align:left; font-weight:700; padding:3px 5px;}
+.v1 .payroll-table td{padding:4px 5px;}
+.v1 .payroll-table input{width:100%; border:1px solid var(--line); border-radius:7px; padding:6px 8px; font-size:12.5px; font-family:inherit; background:#fff; color:var(--ink);}
+.v1 .addrow{font-size:11.5px; color:var(--chip-ink); background:none; border:1px dashed var(--violet-light); border-radius:8px; padding:6px 10px; cursor:pointer; font-family:inherit;}
+.v1 .id-cases{padding:22px 20px 16px; flex:1; overflow-y:auto;}
+.v1 .cases-head{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+.v1 .cases-head .t1{font-size:16px; font-weight:800; flex:1;}
+.v1 .case-card{border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px;}
+.v1 .case-card .row1{display:flex; justify-content:space-between; align-items:center;}
+.v1 .case-card .id{font-size:11px; color:var(--ink-soft);}
+.v1 .case-card .title{font-size:13.5px; font-weight:800; margin-top:2px;}
+.v1 .badge{font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:20px;}
+.v1 .badge.pending{background:var(--warn-bg); color:var(--warn);}
+.v1 .badge.done{background:#E6F6EE; color:var(--ok);}
+.v1 .steps-row{display:flex; margin-top:10px; gap:0;}
+.v1 .step{flex:1; text-align:center; position:relative;}
+.v1 .step .dot{width:16px; height:16px; border-radius:50%; background:var(--line); margin:0 auto; font-size:8px; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800;}
+.v1 .step.done .dot{background:var(--violet);}
+.v1 .step .lbl{font-size:9px; color:var(--ink-soft); margin-top:4px;}
+.v1 .approve-btn{margin-top:10px; font-size:11.5px; font-weight:700; border:1px solid var(--violet-light); color:var(--chip-ink); background:var(--chip-bg); border-radius:8px; padding:6px 11px; cursor:pointer; font-family:inherit;}
+.v1 .req-type-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px;}
+.v1 .req-type-btn{flex-shrink:0; font-size:12px; font-weight:700; border:1px solid var(--line); background:#fff; border-radius:20px; padding:8px 13px; cursor:pointer; font-family:inherit;}
+.v1 .req-type-btn.active{background:var(--violet); color:#fff; border-color:var(--violet);}
+.v1 .modal-overlay{position:fixed; inset:0; background:rgba(22,26,46,0.4); display:none; align-items:center; justify-content:center; z-index:50; padding:20px;}
+.v1 .modal-overlay.active{display:flex;}
+.v1 .modal{background:#fff; border-radius:18px; padding:20px; width:100%; max-width:360px;}
+.v1 .modal h3{margin:0 0 12px; font-size:15px; font-weight:800;}
+.v1 .modal label{display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft); margin:12px 0 5px;}
+.v1 .modal label:first-of-type{margin-top:0;}
+.v1 .modal input{width:100%; border:1px solid var(--line); border-radius:9px; padding:9px 11px; font-size:13px; font-family:inherit;}
+.v1 .modal .row{display:flex; gap:8px; margin-top:16px;}
+.v1 .modal button{flex:1; border:none; border-radius:9px; padding:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;}
+.v1 .modal .save{background:var(--violet); color:#fff;}
+.v1 .modal .close{background:var(--chip-bg); color:var(--chip-ink);}
+
+/* ===== frame adapters (static board frames) ===== */
+.v1{font-family:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5;text-align:left}
+.v1 .frame{position:relative;width:390px;height:844px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.v1 .frame button{cursor:pointer}
+.v1 .frame .fullscreen-flow{position:absolute;inset:0;z-index:1}
+.v1 .frame .phone{display:flex;width:100%;max-width:none;height:100%;min-height:0;border-radius:0;box-shadow:none;flex:1}
+.v1 .frame .screen{display:flex;flex:1;min-height:0}
+.v1 .frame .messages{min-height:0;overflow:hidden}
+.v1 .sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:700;z-index:30;color:#fff;pointer-events:none}
+.v1 .sb .r{font-size:11px;letter-spacing:1px}
+.v1 .sb.dark{color:var(--ink)}
+.v1 .frame.light .phone{padding-top:44px}
+.v1 .frame .home-hero{padding-top:52px}
+.v1 .frame .ob-top{padding-top:52px}
+.v1 .frame .modal-overlay{position:absolute;display:flex}
+.v1 .frame.scrolled .home-hero{display:none}
+.v1 .frame.scrolled .id-home{padding-top:44px}
+.v1 .frame .home-footer-nav{margin-top:auto}
+.v1 .frame .structured{max-width:100%}
+.v1 .frame input[readonly]{pointer-events:none}
+.v1 .frame .ob-carousel{overflow:hidden}
+.fw *,.bezel *{animation:none !important}
+html[data-theme="A"] .v1,.v1[data-theme="A"]{--violet-deep:#0B5F59;--violet:#12A594;--violet-light:#4FC7B8;--chip-bg:#E3F6F3;--chip-ink:#0B6E65;--bg-outer:#E3F4F1}
+html[data-theme="B"] .v1,.v1[data-theme="B"]{--violet-deep:#1D3A8A;--violet:#2F6BFF;--violet-light:#6B97FF;--chip-bg:#EAF0FF;--chip-ink:#1D3A8A;--bg-outer:#E6EDFF}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <b><i>◆</i>HR Flow Agent</b>
+  <a href="#cover">Cover</a><a href="#background">Background</a><a href="#survey">Survey</a><a href="#persona">Persona</a><a href="#hypothesis">Hypothesis</a><a href="#onboarding-case">Onboarding</a><a href="#home-case">UX</a><a href="#ut">User Test</a><a href="#board">Service Flow</a><a href="#prototype">Prototype</a><a href="#system">Design System</a>
+  <span class="sp"></span>
+  <span class="seg-label">회사 테마</span>
+  <span class="seg" id="themeSeg"><button data-th="base" class="on">기본</button><button data-th="A">회사 A</button><button data-th="B">회사 B</button></span>
+</nav>
+
+<section id="cover" class="cover">
+  <div class="cmark">◆</div>
+  <h1>HR FLOW AGENT</h1>
+  <p>규정을 찾는 챗봇이 아니라, 업무를 끝내는 Agent<br>근거와 함께 답하고, 급여 변동을 설명하고, 요청부터 승인까지 한 번에 연결합니다</p>
+  <div class="phones" id="phones"></div>
+  <div class="cover-spacer"></div>
+</section>
+
+<!-- ============ UX CASE STUDY ============ -->
+<section id="background" class="blk cs"><div class="wrap">
+  <div class="eyebrow">01 / BACKGROUND</div>
+  <h2 class="h2">배경 — 규정을 ‘찾는’ 일에서 업무를 ‘끝내는’ 일로</h2>
+  <p class="lead">HR 담당자는 같은 질문에 반복해서 답하고, 직원은 규정·급여·요청 상태를 서로 다른 곳에서 확인합니다. HR Flow Agent는 이 흐름을 하나의 대화형 서비스로 묶고, 중요한 결정은 사람이 승인하도록 설계했습니다.</p>
+  <div class="cs-grid g3">
+    <div class="cs-card"><div class="ic">🔁</div><b>같은 질문이 반복돼요</b><p>연차·육아휴직·출장비처럼 정해진 답이 있는 문의가 담당자 시간을 계속 차지합니다.</p></div>
+    <div class="cs-card"><div class="ic">🧮</div><b>급여가 왜 달라졌는지 몰라요</b><p>변동 사유를 직접 계산·확인해야 하고, 급여 마감 때 검토와 이의 문의가 한꺼번에 몰립니다.</p></div>
+    <div class="cs-card"><div class="ic">🧭</div><b>요청이 어디까지 갔는지 몰라요</b><p>근태 수정·증명서·급여 확인 요청이 메신저, 메일, 전자결재에 흩어져 진행 상황을 알기 어렵습니다.</p></div>
+  </div>
+  <div class="cs-quote">LLM은 <b>설명</b>하고, 규칙 엔진은 <b>계산</b>하며, 업무 시스템은 <b>실행</b>하고, 사람은 중요한 결정을 <b>승인</b>한다.</div>
+  <div class="row-t">TARGET KPI · 기획안 기준 목표치</div>
+  <div class="cs-grid g4">
+    <div class="kpi"><b>90%+</b><span>근거 포함 답변 정확도</span></div>
+    <div class="kpi"><b>-40%</b><span>반복 HR 문의 처리시간</span></div>
+    <div class="kpi"><b>-30%</b><span>급여 마감 검토시간</span></div>
+    <div class="kpi"><b>100%</b><span>고위험 업무 승인 적용</span></div>
+  </div>
+  <div class="row-t">MVP SCOPE · 첫 12주</div>
+  <div class="cs-grid g2">
+    <div class="cs-card"><b>포함</b><ul><li>HR 규정 Q&A — 사규·취업규칙을 근거와 함께 답변</li><li>개인 급여 설명 — 기존 급여 결과의 전월 대비 변동 설명</li><li>업무 요청 자동화 — 근태 수정·증명서·급여 확인 요청을 수집해 결재로 연결</li></ul></div>
+    <div class="cs-card"><b>제외</b><ul><li>Agent가 급여 원천 계산을 직접 수행하는 기능</li><li>승진·징계·해고·연봉을 자동으로 결정·확정하는 기능</li><li>개인 민감정보 기반 이직·성과·위험도 예측</li></ul></div>
+  </div>
+  <div class="row-t">DESIGN CHALLENGES</div>
+  <div class="cs-grid g3">
+    <div class="cs-card"><b>1. 신뢰</b><p>AI 답변을 믿어도 되는지 한눈에 알 수 있어야 합니다. 근거·규정 버전·계산 주체를 화면에 드러냅니다.</p></div>
+    <div class="cs-card"><b>2. 모바일에서 끝내기</b><p>질문 → 이해 → 요청까지 한 손으로, 화면 전환 최소로 이어져야 합니다.</p></div>
+    <div class="cs-card"><b>3. 회사마다 다름</b><p>회사명·브랜드 컬러·온보딩 문구를 코드 수정 없이 바꿀 수 있는 구조(화이트라벨링)가 필요합니다.</p></div>
+  </div>
+</div></section>
+
+<section id="survey" class="blk cs alt"><div class="wrap">
+  <div class="eyebrow">02 / SURVEY</div>
+  <h2 class="h2">설문 — 문제가 실제로 있는지, 무엇을 먼저 풀지</h2>
+  <p class="lead">100~500명 규모 단일 법인의 직원과 HR 담당자를 대상으로 한 5분 모바일 설문 설계입니다. <span class="tag">샘플</span> 아래 응답 수치는 설계 검증용 예시이며, 실제 설문 후 교체합니다.</p>
+  <div class="cs-grid g3">
+    <div class="cs-card"><b>대상</b><p>직원·팀장·HR 담당자 (파일럿 법인)</p></div>
+    <div class="cs-card"><b>방식</b><p>모바일 설문 12문항 · 약 5분 · 1주간</p></div>
+    <div class="cs-card"><b>목적</b><p>문제 빈도 확인 · 신뢰 조건 파악 · 기능 우선순위</p></div>
+  </div>
+  <div class="row-t">주요 문항</div>
+  <div class="cs-card"><ol class="qs">
+    <li>최근 3개월간 HR에 문의한 주제를 모두 고르세요. (연차 · 급여 · 증명서 · 근태 · 출장비 · 기타)</li>
+    <li>문의 후 답을 얻기까지 보통 얼마나 걸렸나요?</li>
+    <li>규정을 직접 찾아본 적이 있다면, 가장 어려웠던 점은 무엇인가요?</li>
+    <li>급여가 지난달과 달랐을 때, 이유를 스스로 이해할 수 있었나요? (5점 척도)</li>
+    <li>AI의 답변을 믿으려면 무엇이 필요한가요? (복수 선택)</li>
+    <li>AI가 대신해주면 좋은 업무의 우선순위를 정해주세요.</li>
+    <li>급여·개인 데이터를 AI가 다루는 것에 대한 우려 정도는? (5점 척도)</li>
+    <li>요청(근태 수정·증명서 등) 처리 현황을 지금은 어떻게 확인하나요?</li>
+  </ol></div>
+  <div class="row-t">응답 예시 · n=48 <span class="tag">샘플</span></div>
+  <div class="cs-grid g2">
+    <div class="cs-card"><b>가장 자주 문의한 주제</b>
+      <div class="bar"><span>연차</span><i style="width:71%"></i><em>71%</em></div>
+      <div class="bar"><span>급여 변동</span><i style="width:58%"></i><em>58%</em></div>
+      <div class="bar"><span>증명서</span><i style="width:44%"></i><em>44%</em></div>
+      <div class="bar"><span>근태 수정</span><i style="width:39%"></i><em>39%</em></div>
+      <div class="bar"><span>출장비</span><i style="width:27%"></i><em>27%</em></div></div>
+    <div class="cs-card"><b>AI 답변을 믿기 위한 조건</b>
+      <div class="bar"><span>규정 원문 근거</span><i style="width:86%"></i><em>86%</em></div>
+      <div class="bar"><span>규정 버전·시행일</span><i style="width:64%"></i><em>64%</em></div>
+      <div class="bar"><span>계산식 공개</span><i style="width:61%"></i><em>61%</em></div>
+      <div class="bar"><span>담당자 확인 경로</span><i style="width:55%"></i><em>55%</em></div></div>
+  </div>
+  <div class="row-t">인사이트 → 디자인 결정</div>
+  <div class="cs-grid g3">
+    <div class="cs-card ins"><b>“근거가 보여야 믿는다”</b><p>답변마다 조항·규정 버전을 칩으로 노출하고, 근거가 없으면 추측하지 않고 그렇다고 말한다.</p></div>
+    <div class="cs-card ins"><b>“왜 줄었는지”가 핵심</b><p>급여는 금액 나열이 아니라 변동 항목별 계산표와 한 문장 설명으로 보여준다.</p></div>
+    <div class="cs-card ins"><b>데이터 우려는 높다</b><p>온보딩에서 ‘계산은 규칙 엔진, 승인은 사람’을 먼저 알리고, 조회 범위를 권한에 맞춘다.</p></div>
+  </div>
+</div></section>
+
+<section id="persona" class="blk cs"><div class="wrap">
+  <div class="eyebrow">03 / PERSONA</div>
+  <h2 class="h2">페르소나 — 세 명의 사용자</h2>
+  <p class="lead">조사 전 가정을 정리한 proto-persona입니다. 설문·인터뷰 결과로 계속 보정합니다.</p>
+  <div class="cs-grid g3">
+    <div class="persona"><div class="ph"><span class="pa">이</span><div><b>이직원 · 29</b><small>개발팀 · 직원</small></div></div>
+      <p class="pq">“내 연차랑 급여가 왜 이런지, 바로 알고 싶어요.”</p>
+      <h5>목표</h5><p>규정·급여를 빨리 이해하고 필요하면 바로 요청한다.</p>
+      <h5>불편</h5><ul><li>규정 PDF에서 조항 찾기가 어렵다</li><li>급여 변동 이유를 몰라 HR에 문의한다</li><li>답을 받기까지 하루가 걸린다</li></ul>
+      <h5>디자인 시사점</h5><p>홈에서 바로 질문 · 근거와 계산 노출 · 이의 제기 1탭</p></div>
+    <div class="persona"><div class="ph"><span class="pa" style="background:#2F6BFF">김</span><div><b>김팀장 · 38</b><small>영업팀 · 팀장</small></div></div>
+      <p class="pq">“팀원 요청이 어디 있는지 몰라서 놓칠까 봐 불안해요.”</p>
+      <h5>목표</h5><p>팀원의 근태·휴직 요청을 빠르게 승인하고 연장근로 한도를 점검한다.</p>
+      <h5>불편</h5><ul><li>승인 요청이 메신저·메일에 흩어져 있다</li><li>규정을 매번 확인해야 판단할 수 있다</li></ul>
+      <h5>디자인 시사점</h5><p>Case 단위 타임라인 · 증빙과 규정 근거를 함께 표시</p></div>
+    <div class="persona"><div class="ph"><span class="pa" style="background:#2E9E6B">박</span><div><b>박인사 · 34</b><small>HR · 노무 담당자</small></div></div>
+      <p class="pq">“반복 문의는 줄이고 싶지만, AI가 틀리면 제 책임이에요.”</p>
+      <h5>목표</h5><p>반복 문의와 급여 마감 검토 시간을 줄이되 오답 위험을 통제한다.</p>
+      <h5>불편</h5><ul><li>같은 질문에 하루 수십 번 답한다</li><li>예외 건 누락이 걱정된다</li></ul>
+      <h5>디자인 시사점</h5><p>근거·버전·감사 로그 · 중요한 결정은 사람 승인 · 담당자 이관 경로</p></div>
+  </div>
+</div></section>
+
+<section id="hypothesis" class="blk cs alt"><div class="wrap">
+  <div class="eyebrow">04 / HYPOTHESIS</div>
+  <h2 class="h2">가설 — 무엇을 믿고 어떻게 검증할지</h2>
+  <p class="lead">각 가설은 하나의 디자인 결정과 검증 지표, 화면에 연결됩니다.</p>
+  <div class="hy">
+    <div class="hr hh"><span>ID</span><span>우리는 믿는다</span><span>그래서 이렇게 디자인했다</span><span>이렇게 검증한다</span></div>
+    <div class="hr"><b>H1</b><span>답변에 규정 조항과 버전이 함께 보이면 사용자가 AI 답변을 더 신뢰한다.</span><span>답변 카드에 ‘결론 → 근거 칩 → 다음 행동’ 구조, 근거가 없으면 “찾지 못했습니다”라고 답함</span><span>답변 신뢰도(5점) · 근거 확인률 · 후속 문의율</span></div>
+    <div class="hr"><b>H2</b><span>계산은 규칙 엔진이, 설명은 Agent가 맡으면 급여 이의 문의가 줄어든다.</span><span>변동 항목별 계산표(‘백엔드가 직접 계산’ 표기) + 한 문장 설명</span><span>급여 문의 건수 · 설명 이해도 · 이의 요청 전환율</span></div>
+    <div class="hr"><b>H3</b><span>온보딩에서 Agent의 약속 3가지를 알리면 과신과 오해가 줄고 첫 사용 전환이 높아진다.</span><span>4페이지 온보딩(가치 제안 → 규정·급여·승인), 건너뛰기와 하단 고정 CTA</span><span>온보딩 완료율 · 첫 질문까지 시간 · ‘AI가 확정한다’고 오해한 비율</span></div>
+    <div class="hr"><b>H4</b><span>홈이 곧 질문 화면이면 반복 문의의 첫 질문까지 걸리는 시간이 줄어든다.</span><span>히어로 아래에 규정 Q&A를 바로 배치, 자주 묻는 질문 칩 1탭</span><span>앱 진입 → 첫 질문 전송 시간 · 칩 사용률</span></div>
+    <div class="hr"><b>H5</b><span>요청 진행 단계를 타임라인으로 보여주면 “어디까지 갔나요?” 문의가 줄어든다.</span><span>Case 카드의 단계 점 + 승인 단계에서 사람이 승인함을 명시</span><span>처리 현황 문의 건수 · 요청 재제출률</span></div>
+  </div>
+</div></section>
+
+<section id="onboarding-case" class="blk cs"><div class="wrap">
+  <div class="eyebrow">05 / ONBOARDING</div>
+  <h2 class="h2">온보딩 — 서비스가 하는 일과 하지 않는 일을 먼저</h2>
+  <p class="lead">가설 H3을 검증하기 위한 4페이지 구성입니다. 앱 본 화면과 분리된 풀스크린 레이어로, 한 번만 보여줍니다.</p>
+  <div class="cs-grid g2" style="margin-bottom:20px">
+    <div class="cs-card"><b>디자인 결정</b><ul>
+      <li><b>1p 가치 제안</b> — “규정을 찾는 챗봇이 아니라, 업무를 끝내는 Agent”</li>
+      <li><b>2~4p 약속 3가지</b> — 근거와 함께 답함 · 계산은 규칙 엔진 · 승인은 사람</li>
+      <li><b>이동 방식</b> — 스와이프 + 화살표 + 점 탭. 어떤 환경에서도 넘길 수 있게</li>
+      <li><b>이탈 방지</b> — 건너뛰기 항상 노출, ‘시작하기’는 하단 고정</li>
+      <li><b>톤</b> — 보라 그라데이션과 아이콘 배지(📘 🧮 🛡️)로 세 가지 약속을 구분</li>
+    </ul></div>
+    <div class="cs-card"><b>화이트라벨링 포인트</b><ul>
+      <li>회사명·브랜드 마크(◆) 교체</li>
+      <li>보라 계열 토큰 5개만 바꿔 컬러 변경</li>
+      <li>페이지 문구는 데이터(제목·설명·아이콘)로 분리해 회사별로 교체</li>
+    </ul><p class="cap2">상단 ‘회사 테마’를 눌러 확인해보세요.</p></div>
+  </div>
+  <div class="row" id="obFrames"></div>
+</div></section>
+
+<section id="home-case" class="blk cs alt"><div class="wrap">
+  <div class="eyebrow">06 / UX WRITING</div>
+  <h2 class="h2">UX 원칙 — 앱을 열면 바로 질문할 수 있게</h2>
+  <p class="lead">가설 H4: 홈 화면이 곧 규정 Q&A입니다. 별도 메뉴를 거치지 않고, 히어로 아래에서 바로 문서를 올리고 질문합니다.</p>
+  <div class="cs-grid g2" style="margin-bottom:20px">
+    <div class="cs-card"><b>디자인 결정</b><ul>
+      <li><b>히어로 + 도구 한 화면</b> — 서비스 정체성을 보여준 뒤 바로 질문 영역으로 이어짐</li>
+      <li><b>답변 구조</b> — 결론 → 근거 → 다음 행동. 급여는 ‘계산’ 블록 추가</li>
+      <li><b>자주 묻는 질문 칩</b> — 입력 없이 1탭으로 질문</li>
+      <li><b>하단 3탭</b> — 홈 · 급여 설명 · 내 Case 로 핵심 업무만</li>
+      <li><b>연결 설정(⚙)</b> — 파일럿 단계의 API 주소·직원 ID 입력. 실서비스에서는 SSO로 대체</li>
+    </ul></div>
+    <div class="cs-card"><b>UX 라이팅 원칙</b><ul>
+      <li>확정 표현 대신 근거 표현 — “…부여됩니다(취업규칙 제18조)”</li>
+      <li>모르면 모른다고 — “규정에서 근거를 찾지 못했습니다”</li>
+      <li>다음 행동을 버튼으로 — “급여 확인 요청 만들기”</li>
+    </ul></div>
+  </div>
+  <div class="row" id="homeFrames"></div>
+</div></section>
+
+<section id="ut" class="blk cs"><div class="wrap">
+  <div class="eyebrow">07 / USABILITY TEST</div>
+  <h2 class="h2">UT — 만든 흐름을 직접 써보게 했을 때</h2>
+  <p class="lead">5명이 30분간 프로토타입으로 핵심 과제를 수행하는 사용성 테스트 계획입니다. <span class="tag">예시</span> 결과 표는 형식 예시이며, 실제 테스트 후 교체합니다.</p>
+  <div class="cs-grid g3">
+    <div class="cs-card"><b>참가자</b><p>직원 3 · 팀장 1 · HR 담당자 1 (프로토타입 보유 환경, 원격/대면)</p></div>
+    <div class="cs-card"><b>지표</b><p>과제 성공률 · 소요 시간 · 오류 수 · SEQ(1–7) · SUS</p></div>
+    <div class="cs-card"><b>진행</b><p>생각 말하기(think-aloud) · 과제당 3분 · 종료 후 5문항 인터뷰</p></div>
+  </div>
+  <div class="row-t">과제 시나리오와 결과 <span class="tag">예시</span></div>
+  <div class="cs-card" style="padding:6px 16px;overflow-x:auto"><table class="tbl2">
+    <thead><tr><th>과제</th><th>성공 기준</th><th>성공률</th><th>평균 시간</th><th>SEQ</th><th>관찰</th></tr></thead>
+    <tbody>
+      <tr><td>T1 온보딩을 마치고 서비스를 설명해보기</td><td>3가지 약속 중 2개 이상 언급</td><td>5/5</td><td>0:42</td><td>6.4</td><td>‘승인은 사람이’ 문구를 가장 많이 기억</td></tr>
+      <tr><td>T2 “연차는 며칠인가요?” 질문 후 근거 확인</td><td>근거 칩에서 조항 번호 읽기</td><td>4/5</td><td>0:38</td><td>5.8</td><td>근거 칩을 ‘태그’로 오인해 한 명이 못 누름</td></tr>
+      <tr><td>T3 이번 달 급여가 왜 줄었는지 설명하기</td><td>변동 항목 2개와 총액 언급</td><td>5/5</td><td>0:55</td><td>6.2</td><td>계산표를 보고 ‘직접 계산한 값’임을 이해</td></tr>
+      <tr><td>T4 급여 확인 요청 제출</td><td>요청 제출 완료</td><td>4/5</td><td>1:12</td><td>5.5</td><td>결과 카드 CTA를 못 찾고 탭 이동을 시도</td></tr>
+      <tr><td>T5 내 요청의 진행 상황 확인</td><td>현재 단계 말하기</td><td>5/5</td><td>0:24</td><td>6.5</td><td>단계 점으로 즉시 파악</td></tr>
+    </tbody></table></div>
+  <div class="row-t">발견과 개선</div>
+  <div class="cs-grid g2">
+    <div class="cs-card fix"><span class="tag real">실제 피드백</span><b>온보딩이 스와이프로 안 넘어간다</b><p>트랙패드·마우스 환경에서 가로 스크롤이 동작하지 않는다는 피드백 → <b>화살표(‹ ›)와 점 탭 이동을 추가</b>하고 안쪽 세로 스크롤 충돌을 제거.</p></div>
+    <div class="cs-card fix"><span class="tag real">실제 피드백</span><b>온보딩 위에 홈 화면이 겹쳐 보인다</b><p>화면 전환 규칙(CSS 우선순위) 충돌로 두 화면이 함께 표시 → <b>스플래시·온보딩을 풀스크린 별도 레이어로 분리</b>하고 시작 시에만 앱으로 진입.</p></div>
+    <div class="cs-card fix"><span class="tag">예시</span><b>‘근거 보기’가 눈에 띄지 않는다</b><p>근거 칩이 단순 태그로 보임 → 칩에 조항 번호와 버전을 명시하고, 눌러서 원문을 볼 수 있음을 아이콘·색으로 강조 (검증 예정).</p></div>
+    <div class="cs-card fix"><span class="tag">예시</span><b>‘급여 확인 요청’ 진입을 못 찾는다</b><p>결과 카드 하단에 primary 액션으로 고정하고, 계산 근거 화면 끝에도 같은 CTA를 반복 (검증 예정).</p></div>
+  </div>
+  <div class="row-t">다음 단계</div>
+  <div class="cs-card"><ul><li>파일럿 법인에서 실제 UT 5회 진행 후 위 표의 예시 수치를 실측값으로 교체</li><li>설문 결과로 페르소나·가설 우선순위 보정</li><li>H1~H5 지표를 파일럿 KPI(정확도·처리시간·검토시간·승인 적용률)와 연결해 측정</li></ul></div>
+</div></section>
+
+<section id="board" class="blk"><div class="wrap">
+  <div class="eyebrow">08 / SERVICE FLOW</div>
+  <h2 class="h2">화면 보드 · 사용자 흐름</h2>
+  <p class="lead">승인된 HTML 프로토타입의 디자인 그대로(보라 그라데이션 · 4페이지 온보딩 · 히어로+규정 Q&A 홈 · 급여 설명 · 내 Case)를 모바일 390×844 프레임 12장으로 정리했습니다.</p>
+  <div class="flow">
+    <span class="fc">스플래시</span><span class="ar">→</span><span class="fc">온보딩 ×4</span><span class="ar">→</span><span class="fc">홈 (히어로 + 규정 Q&A)</span><span class="ar">→</span>
+    <span class="fc">급여 설명 → 급여 확인 요청</span><span class="ar">·</span><span class="fc">내 Case → 요청 작성</span><span class="ar">·</span><span class="fc">⚙ 연결 설정</span>
+  </div>
+  <div id="boardRows"></div>
+</div></section>
+
+<section id="prototype" class="blk" style="padding-top:20px"><div class="wrap">
+  <div class="eyebrow">09 / PROTOTYPE</div>
+  <h2 class="h2">서비스 프로토타입</h2>
+  <p class="lead">실제로 눌러보세요. 노란 점선(핫스팟)을 켜면 이동 가능한 영역이 보입니다.</p>
+  <div class="proto">
+    <div class="dev"><div class="dev-in"><div id="stage"></div><div class="toast" id="toast"></div></div></div>
+    <div class="side">
+      <h3>흐름 바로가기</h3>
+      <p>화면을 눌러 이동하거나, 아래 목록에서 원하는 화면으로 바로 점프할 수 있어요.</p>
+      <label class="tgl"><input type="checkbox" id="hot"> 핫스팟 표시 (이동 가능한 영역)</label>
+      <div class="sl" id="sl"></div>
+      <button class="rst" id="rst">처음부터 다시 보기</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="system" class="blk"><div class="wrap">
+  <div class="eyebrow">10 / DESIGN</div>
+  <h2 class="h2">Design System</h2>
+  <p class="lead">원본 프로토타입의 토큰을 그대로 정리했습니다. 회사별로는 보라 계열 토큰(<b>violet-deep / violet / violet-light / chip-bg / chip-ink</b>)과 회사명·로고 마크만 바꿔 화이트라벨링합니다.</p>
+  <div class="row-t">COLOR TOKENS</div>
+  <div class="dsg" id="dsColors"></div>
+  <div class="row-t">TYPOGRAPHY · Pretendard (대체: Noto Sans KR)</div>
+  <div class="tcard" id="dsType"></div>
+  <div class="row-t">COMPONENTS</div>
+  <div class="tcard"><div class="v1" id="dsCmp"></div></div>
+  <div class="row-t">COMPANY THEMING · 같은 화면, 다른 브랜드 토큰</div>
+  <div class="three" id="dsTheme"></div>
+</div></section>
+
+<div class="foot">HR Flow Agent · UI/UX 프로토타입 © 2026 All rights reserved.</div>
+
+<script>
+(function(){
+'use strict';
+let theme='base';
+const TH={base:{n:'HR FLOW AGENT',mark:'◆'},A:{n:'한빛물산 HR',mark:'◆'},B:{n:'누리소프트',mark:'◆'}};
+const co=t=>TH[t||theme];
+
+const brandRow=n=>`<span style="display:flex;align-items:center;gap:8px;"><span class="ob-mark">◆</span>${n}</span>`;
+const sb=dark=>`<div class="sb ${dark?'dark':''}"><span>9:41</span><span class="r">●●● ▲ ▮</span></div>`;
+const frame=(inner,cls,th)=>`<div class="v1"${th?` data-theme="${th}"`:''}><div class="frame ${cls||''}">${inner}</div></div>`;
+
+/* ---- splash / onboarding ---- */
+const splash=th=>frame(`${sb()}<div class="fullscreen-flow"><section class="fscreen id-splash active" data-go="ob1"><div class="splash-inner"><div class="splash-mark">◆</div><div class="splash-title">${co(th).n}</div><div class="splash-sub">규정과 급여, 요청을 하나로 연결합니다</div><div class="splash-dots"><span></span><span></span><span></span></div></div></section></div>`,'',th);
+
+const OB=[
+ {hero:true,t:'규정을 찾는 챗봇이 아니라,<br>업무를 끝내는 Agent',d:'인사규정 질문에 근거를 들어 답하고, 급여 변동을 설명하고, 요청서를 만들어 승인까지 연결합니다.'},
+ {i:'📘',t:'사내 규정, 근거와 함께<br>답합니다',d:'연차·육아휴직·출장비 등 궁금한 점을 사규 원문의 근거와 함께 즉시 답변합니다. 근거가 없으면 추측하지 않습니다.'},
+ {i:'🧮',t:'급여 변동,<br>계산이 아니라 설명입니다',d:'변동 금액은 규칙 엔진이 직접 계산하고, Agent는 그 결과를 이해하기 쉬운 말로 설명만 합니다.'},
+ {i:'🛡️',t:'요청부터 승인까지<br>한 번에',d:'근태 수정·증명서 발급·급여 확인 요청을 만들고, 팀장·HR 담당자의 승인 단계까지 하나의 Case로 추적합니다.'}
+];
+const ob=(i,th)=>{const o=OB[i-1];
+ const page=o.hero?`<div class="ob-page"><div class="ob-hero"><h1>${o.t}</h1><p>${o.d}</p></div></div>`:`<div class="ob-page ob-concept"><div class="ob-illust">${o.i}</div><div class="ob-concept-title">${o.t}</div><div class="ob-concept-desc">${o.d}</div></div>`;
+ return frame(`${sb()}<div class="fullscreen-flow"><section class="fscreen ob-screen active"><div class="ob-top">${brandRow(co(th).n)}<button class="ob-skip" data-go="home">건너뛰기</button></div>
+ <div class="ob-carousel-wrap"><button class="ob-arrow prev" ${i===1?'disabled':''} data-go="ob${i-1}">‹</button><div class="ob-carousel">${page}</div><button class="ob-arrow next" ${i===4?'disabled':''} data-go="ob${i+1}">›</button></div>
+ <div class="ob-dots">${[1,2,3,4].map(n=>`<span class="${n===i?'on':''}" data-go="ob${n}"></span>`).join('')}</div>
+ <div class="ob-bottom"><button class="ob-cta" data-go="home">시작하기</button></div></section></div>`,'',th);};
+
+/* ---- home (hero + policy Q&A) ---- */
+const userMsg=t=>`<div class="msg user"><div class="av">나</div><div class="bubble">${t}</div></div>`;
+const think=()=>`<div class="msg agent"><div class="av">AI</div><div class="bubble thinking">생각 중…</div></div>`;
+const policyAns=`<div class="msg agent"><div class="av">AI</div><div class="structured"><div class="conclusion">입사 1년 이상 재직 시 연 15일의 유급휴가가 부여되며, 근속 2년마다 1일이 가산됩니다(최대 25일).</div><div class="block"><h4>근거</h4><div><span class="cite">취업규칙 제18조(연차유급휴가)</span><span class="cite">규정 v2026.03</span></div></div><div class="block"><h4>다음 행동</h4><div>본인의 잔여 연차는 개인 조회에서 확인할 수 있습니다.</div></div></div></div>`;
+const homeBody=(th,msgs)=>`<div class="phone active"><section class="screen id-home active">
+ <div class="home-hero"><div class="home-hero-top">${brandRow(co(th).n)}<button class="hero-settings-btn" data-go="modal">⚙</button></div><h1>규정을 찾는 챗봇이 아니라,<br>업무를 끝내는 Agent</h1><p>인사규정 질문에 근거를 들어 답하고, 급여 변동을 설명하고, 요청서를 만들어 승인까지 연결합니다.</p></div>
+ <div class="chat-head"><button class="back-btn" data-toast="화면 맨 위로 이동">‹</button><div class="titles"><div class="t1">인사규정 Q&A</div><div class="t2">Policy Agent · 실제 백엔드 호출</div></div></div>
+ <div class="source-panel"><span class="meta-text">규정 문서 업로드 (백엔드 DB에 저장)</span><textarea placeholder="사규 텍스트를 붙여넣으세요" readonly></textarea><div class="row"><label class="btn-ghost" data-toast="파일 선택 (데모)">파일 선택</label><button class="btn-solid" data-toast="규정 업로드 완료 ✓ (데모)">규정 업로드</button><span class="meta-text"></span></div></div>
+ <div class="messages">${msgs||''}</div>
+ <div class="chips-row"><button class="chip" data-go="homeAns">연차는 며칠 주어지나요?</button><button class="chip" data-go="homeAns">육아휴직 기간은?</button></div>
+ <form class="composer" onsubmit="return false"><input type="text" placeholder="업로드한 규정에 대해 질문하세요" readonly><button type="button" data-go="homeAns">전송</button></form>
+ <div class="home-footer-nav"><button class="active" data-go="home">홈</button><button data-go="payroll">급여 설명</button><button data-go="cases">내 Case</button></div></section></div>`;
+const home=th=>frame(`${sb()}${homeBody(th,'')}`,'',th);
+const homeAns=th=>frame(`${sb(true)}${homeBody(th,userMsg('연차는 며칠 주어지나요?')+policyAns+userMsg('육아휴직 기간은 어떻게 되나요?')+think())}`,'scrolled',th);
+const modal=th=>frame(`${sb()}${homeBody(th,'')}<div class="modal-overlay active"><div class="modal"><h3>연결 설정</h3><label>백엔드 API 주소</label><input type="text" placeholder="http://localhost:8000" value="http://localhost:8000" readonly><label>Employee ID (로그인 대체 — 백엔드 seed 스크립트 출력값)</label><input type="text" placeholder="예: 12caa6f7-..." readonly><div class="row"><button class="close" data-go="home">닫기</button><button class="save" data-go="home">저장</button></div></div></div>`,'',th);
+
+/* ---- payroll ---- */
+const prow=(l,a,b)=>`<tr><td><input type="text" value="${l}" readonly></td><td><input type="text" value="${a}" readonly></td><td><input type="text" value="${b}" readonly></td></tr>`;
+const payBody=msgs=>`<div class="phone active"><section class="screen chat-screen active">
+ <div class="chat-head"><button class="back-btn" data-go="home">‹</button><div class="titles"><div class="t1">급여명세 설명</div><div class="t2">Payroll Agent · 계산은 백엔드가 직접 수행</div></div></div>
+ <div class="source-panel"><span class="meta-text">이번달·지난달 급여 항목 (원)</span><table class="payroll-table" style="margin-top:8px"><thead><tr><th style="width:40%">항목</th><th>지난달</th><th>이번달</th></tr></thead><tbody>${prow('기본급','3,200,000','3,200,000')}${prow('연장근로수당','320,000','200,000')}${prow('건강보험 정산(공제)','0','-64,200')}</tbody></table><div class="row"><button class="addrow" data-toast="항목 추가 (데모)">+ 항목 추가</button><button class="btn-solid" data-go="payrollRes">변동 설명 생성</button></div></div>
+ <div class="messages">${msgs||''}</div></section></div>`;
+const payroll=()=>frame(`${sb(true)}${payBody('')}`,'light');
+const payAns=`<div class="msg agent"><div class="av">AI</div><div class="structured"><div class="conclusion">지난달보다 실수령액이 -184,200원 변동되었습니다.</div><div class="block"><h4>근거</h4><div><span class="cite">2026-08 급여명세서</span><span class="cite">2026-09 급여명세서</span></div></div><div class="block"><h4>계산 (백엔드가 직접 계산)</h4><table class="calc"><tbody><tr class=" neg"><td>연장근로수당</td><td>-120,000원</td></tr><tr class=" neg"><td>건강보험 정산(공제)</td><td>-64,200원</td></tr><tr class="total "><td>변동 합계</td><td>-184,200원</td></tr></tbody></table></div><div class="block"><h4>설명</h4><div>연장근로수당이 120,000원 줄고, 건강보험 정산액 64,200원이 새로 공제되어 실수령액이 줄었습니다.</div></div><div class="block"><h4>다음 행동</h4><div>내용이 실제 근무와 다르면 급여 확인 요청을 생성할 수 있습니다.</div></div><div class="msg-actions"><button class="primary" data-go="casesReq">급여 확인 요청 만들기</button></div></div></div>`;
+const payrollRes=()=>frame(`${sb(true)}${payBody(userMsg('이번 달과 지난달 급여를 비교해서 설명해주세요.')+payAns)}`,'light');
+
+/* ---- cases ---- */
+const steps=(a,cur)=>a.map((s,i)=>`<div class="step ${i<cur?'done':''}"><div class="dot">${i<cur?'✓':i+1}</div><div class="lbl">${s}</div></div>`).join('');
+const ccard=(no,t,done,st,cur)=>`<div class="case-card"><div class="row1"><div><div class="id">${no}</div><div class="title">${t}</div></div><span class="badge ${done?'done':'pending'}">${done?'완료':'진행 중'}</span></div><div class="steps-row">${steps(st,cur)}</div>${done?'':`<button class="approve-btn" data-toast="승인 처리 (데모)">다음 단계로 승인 (테스트용 — 실제로는 승인자 로그인 필요)</button>`}</div>`;
+const RT=['근태 수정','증명서 발급','급여 확인 요청','육아휴직 신청'];
+const casesBody=(active,form)=>`<div class="phone active"><section class="screen id-cases active">
+ <div class="cases-head"><button class="back-btn" data-go="home">‹</button><div class="t1">내 Case</div><button class="settings-btn" data-toast="새로고침 (데모)">⟳</button></div>
+ <div class="req-type-row">${RT.map(r=>`<button class="req-type-btn ${active===r?'active':''}" data-go="casesReq">${r}</button>`).join('')}</div>
+ <div>${form||''}</div>
+ <div>${ccard('REQ-1003','급여 확인 요청',false,['요청 접수','담당자 검토','재계산','결과 회신'],1)}${ccard('REQ-1002','근태 수정 요청',false,['요청 접수','증빙 확인','팀장 승인','근태 반영'],2)}${ccard('REQ-1001','증명서 발급',true,['본인 확인','자동 발급','전달 완료'],3)}</div></section></div>`;
+const cases=()=>frame(`${sb(true)}${casesBody('','')}`,'light');
+const casesReq=()=>frame(`${sb(true)}${casesBody('급여 확인 요청',`<div class="source-panel" style="border-radius:14px;border:1px solid var(--line);margin-bottom:16px"><textarea placeholder="요청 상세 내용을 입력하세요" readonly>9월 11일 야근 4시간이 반영되지 않았어요. 연장근로수당 확인 부탁드립니다.</textarea><div class="row"><button class="btn-solid" data-act="submit">요청 제출</button></div></div>`)}`,'light');
+
+const SC={splash,ob1:t=>ob(1,t),ob2:t=>ob(2,t),ob3:t=>ob(3,t),ob4:t=>ob(4,t),home,homeAns,modal,payroll,payrollRes,cases,casesReq};
+const NAMES=[['00 스플래시','splash'],['01 온보딩 · 서비스','ob1'],['02 온보딩 · 규정 Q&A','ob2'],['03 온보딩 · 급여 설명','ob3'],['04 온보딩 · 요청·승인','ob4'],
+ ['05 홈 · 히어로 + 규정 Q&A','home'],['05-1 홈 · 답변','homeAns'],['05-2 연결 설정','modal'],['06 급여 설명','payroll'],['06-1 급여 설명 · 결과','payrollRes'],['07 내 Case','cases'],['07-1 내 Case · 요청 작성','casesReq']];
+
+const scaled=(h,s)=>`<div class="fw" style="width:${390*s}px;height:${844*s}px"><div class="sc" style="transform:scale(${s});width:390px;height:844px">${h}</div></div>`;
+const phone=(h,s)=>`<div class="bezel" style="width:${390*s+12}px"><div class="bezel-in" style="width:${390*s}px;height:${844*s}px"><div class="sc" style="transform:scale(${s});width:390px;height:844px">${h}</div></div></div>`;
+
+function renderCase(){
+  const row=(ids)=>ids.map(n=>`<div class="fr"><div class="lab">${n[0]}</div>${scaled(SC[n[1]](),.52)}</div>`).join('');
+  document.getElementById('obFrames').innerHTML=row([['01 서비스','ob1'],['02 규정 Q&A','ob2'],['03 급여 설명','ob3'],['04 요청·승인','ob4']]);
+  document.getElementById('homeFrames').innerHTML=row([['홈 · 히어로 + 규정 Q&A','home'],['홈 · 답변 (결론 → 근거 → 다음 행동)','homeAns'],['연결 설정','modal']]);
+}
+function renderCover(){document.getElementById('phones').innerHTML=phone(SC.ob1(),.56)+phone(SC.homeAns(),.64)+phone(SC.payrollRes(),.56);}
+function renderBoard(){
+  const g=[['SPLASH & ONBOARDING',0,5],['HOME · 규정 Q&A',5,8],['PAYROLL · CASE',8,12]];
+  document.getElementById('boardRows').innerHTML=g.map(x=>`<div class="row-t">${x[0]}</div><div class="row">${NAMES.slice(x[1],x[2]).map(n=>`<div class="fr"><div class="lab">${n[0]}</div>${scaled(SC[n[1]](),.74)}</div>`).join('')}</div>`).join('');
+}
+function renderDS(){
+  const cols=[['violet-deep','#3E3494','#3E3494'],['violet','#5B4FE0','#5B4FE0'],['violet-light','#7C72EA','#7C72EA'],['blue','#2F6BFF','#2F6BFF'],['ink','#161A2E','#161A2E'],['ink-soft','#6B7280','#6B7280'],['bg-outer','#EDEBF9','#EDEBF9'],['line','#ECEAF6','#ECEAF6'],['chip-bg','#EEF1FF','#EEF1FF'],['chip-ink','#4B3FA0','#4B3FA0'],['warn','#B4633A','#B4633A'],['warn-bg','#FBEEE6','#FBEEE6'],['ok','#2E9E6B','#2E9E6B']];
+  document.getElementById('dsColors').innerHTML=cols.map(c=>`<div class="sw"><i style="background:${c[2]};border-bottom:1px solid var(--board-line)"></i><div><b>${c[0]}</b><span>${c[1]}</span></div></div>`).join('');
+  const ty=[['Splash title','21 · 800','HR FLOW AGENT',21,800],['Hero / Onboarding','26 · 800','업무를 끝내는 Agent',26,800],['Home hero','22 · 800','규정을 찾는 챗봇이 아니라',22,800],['Chat title','14.5 · 800','인사규정 Q&A',14.5,800],['Body','14 · 400','인사규정 질문에 근거를 들어 답하고',14,400],['Chip','12 · 600','연차는 며칠 주어지나요?',12,600],['Caption','11 · 700','근거 · 계산 · 다음 행동',11,700]];
+  document.getElementById('dsType').innerHTML=ty.map(t=>`<div class="tr"><code>${t[0]} · ${t[1]}</code><span style="font-size:${t[3]}px;font-weight:${t[4]}">${t[2]}</span></div>`).join('');
+  document.getElementById('dsCmp').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:6px"><button class="ob-cta" style="width:170px;background:#3E3494;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700">시작하기</button><button class="ob-cta" style="width:170px;border:1px solid #ECEAF6;border-radius:14px;padding:14px;font-weight:700">시작하기 (온보딩 CTA)</button><button class="btn-solid" style="padding:9px 14px;border-radius:8px;border:0;font-weight:700">규정 업로드</button><button class="btn-ghost" style="padding:9px 14px;border-radius:8px;border:0;font-weight:700">파일 선택</button><button class="chip">연차는 며칠 주어지나요?</button><span class="cite">취업규칙 제18조</span><span class="badge pending">진행 중</span><span class="badge done">완료</span><span class="ob-arrow prev" style="position:static;transform:none;background:#5B4FE0">‹</span><span class="ob-dots" style="padding:0"><span class="on"></span><span></span><span></span><span></span></span></div><div style="display:flex;gap:16px;flex-wrap:wrap;padding:6px"><div style="width:340px">${ccard('REQ-1003','급여 확인 요청',false,['요청 접수','담당자 검토','재계산','결과 회신'],1)}</div><div style="width:340px"><div class="structured">${'<div class="conclusion">입사 1년 이상 재직 시 연 15일의 유급휴가가 부여됩니다.</div><div class="block"><h4>근거</h4><div><span class="cite">취업규칙 제18조</span></div></div>'}</div></div></div>`;
+  document.getElementById('dsTheme').innerHTML=[['base','기본 (HR FLOW AGENT)'],['A','회사 A · 한빛물산'],['B','회사 B · 누리소프트']].map(t=>`<div style="text-align:center"><div style="font-size:12px;font-weight:700;color:var(--board-ink2);margin-bottom:8px">${t[1]}</div>${scaled(SC.home(t[0]==='base'?'':t[0]).replace('<div class="v1">','<div class="v1" data-theme="'+(t[0]==='base'?'':t[0])+'">'),.52)}</div>`).join('');
+}
+
+/* ---- prototype ---- */
+let cur='splash',timer=null;
+const stage=document.getElementById('stage'),toast=document.getElementById('toast'),sl=document.getElementById('sl');
+function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toast.classList.remove('on'),1600);}
+function go(id){
+  if(!SC[id])return; cur=id; stage.innerHTML=SC[id]();
+  sl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  clearTimeout(timer);
+  if(id==='splash')timer=setTimeout(()=>{if(cur==='splash')go('ob1');},1800);
+}
+function renderList(){sl.innerHTML=NAMES.map(n=>`<button data-id="${n[1]}"><span>${n[0]}</span><small>${n[1]}</small></button>`).join('');sl.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.id));}
+stage.addEventListener('click',e=>{
+  const el=e.target.closest('[data-go],[data-act],[data-toast]'); if(!el)return;
+  if(el.disabled)return;
+  if(el.dataset.act==='submit'){showToast('요청이 제출됐어요 · REQ-1004');setTimeout(()=>go('cases'),700);return;}
+  if(el.dataset.toast){showToast(el.dataset.toast);return;}
+  go(el.dataset.go);
+});
+document.getElementById('hot').onchange=e=>stage.classList.toggle('hot',e.target.checked);
+document.getElementById('rst').onclick=()=>go('splash');
+
+function setTheme(t){
+  theme=t; if(t==='base')document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',t);
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===t));
+  renderCover();renderCase();renderBoard();renderDS();go(cur);
+}
+document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+renderList();renderCover();renderCase();renderBoard();renderDS();go('splash');
+})();
+</script>
+</body>
+</html>
