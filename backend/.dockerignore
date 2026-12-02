@@ -1,9 +1,0 @@
-.venv
-.env
-.env.*
-__pycache__
-*.pyc
-.git
-.gitignore
-test_api.py
-test_direct.py

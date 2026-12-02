@@ -19,8 +19,8 @@ HR Flow Agent는 사내 인사 규정을 바탕으로 직원의 질문에 답하
 
 | Feature | Description |
 |---|---|
-| HR 규정 API (`/api/chat`) | Supabase 벡터 검색으로 관련 규정을 찾고, 검색 결과를 바탕으로 답변 |
-| 모델 비교 API (`/api/compare`) | Base LLM, RAG, Fine-tuning 조합의 답변을 생성 및 비교 |
+| HR 규정 RAG  | Vertor 검색으로 관련 규정을 찾고, 검색 결과를 바탕으로 답변 |
+| AI 모델 성능 비교 | Base LLM, RAG, Fine-tuning 조합의 답변을 생성 및 비교 |
 | Fine-tuning | Google Colab에서 QLoRA로 Qwen2.5-7B-Instruct 기반 LoRA 어댑터를 학습 |
 | 답변 평가 | 평가 모델이 답변의 정확도와 규정 근거 충실도를 평가 |
 | 평가 결과 저장 | 모델 응답과 성능 지표를 Supabase에 저장하고 조회 |

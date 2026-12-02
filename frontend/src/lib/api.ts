@@ -34,7 +34,7 @@ export async function askHR(
 ): Promise<PolicyResponse> {
 
   const response = await fetch(
-    `${API_URL}/api/chat`,
+    `${API_URL}/api/policy/chat`,
     {
       method: "POST",
       headers: {

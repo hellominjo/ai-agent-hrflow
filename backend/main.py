@@ -38,7 +38,11 @@ ModelMode = Literal[
 
 load_dotenv()
 
-app = FastAPI(title="HR Flow API")
+app = FastAPI(
+    title="HR Flow API",
+    version="0.1.0",
+    openapi_url="/openapi.json",
+    )
 
 origins = [
     origin.strip()
@@ -79,8 +83,7 @@ class ChatRequest(BaseModel):
     session_id: str | None = None
 
 
-@app.post("/api/chat")
-@app.post("/api/chat")
+@app.post("/api/policy/chat")
 def chat(request: ChatRequest):
 
     # STEP 1. Prompt Log 생성
