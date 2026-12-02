@@ -951,6 +951,12 @@ body {
 }
 
 /* Bottom Navigation */
+.agent-layout {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+}
 
 .payroll-page {
   display: flex;
@@ -1209,4 +1215,14 @@ body {
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+}
+
+/* 스크롤바 숨김 및 스크롤 기능 유지 */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }

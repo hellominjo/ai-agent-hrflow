@@ -1,0 +1,57 @@
+{
+  "attendance": {
+    "title": "근태 수정",
+    "department": "인사팀",
+    "approval_required": true,
+    "workflow": [
+      "submitted",
+      "reviewing",
+      "approved",
+      "processing",
+      "completed"
+    ]
+  },
+  "certificate": {
+    "title": "증명서 발급",
+    "department": "인사팀",
+    "approval_required": false,
+    "workflow": [
+      "submitted",
+      "reviewing",
+      "processing",
+      "completed"
+    ]
+  },
+  "payroll": {
+    "title": "급여 확인 요청",
+    "department": "급여팀",
+    "approval_required": false,
+    "workflow": [
+      "submitted",
+      "reviewing",
+      "completed"
+    ]
+  },
+  "parental_leave": {
+    "title": "육아휴직 신청",
+    "department": "인사팀",
+    "approval_required": true,
+    "workflow": [
+      "submitted",
+      "reviewing",
+      "approved",
+      "processing",
+      "completed"
+    ]
+  },
+  "general": {
+    "title": "기타 문의",
+    "department": "인사팀",
+    "approval_required": false,
+    "workflow": [
+      "submitted",
+      "reviewing",
+      "completed"
+    ]
+  }
+}

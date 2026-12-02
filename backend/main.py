@@ -1,13 +1,18 @@
 import os
 import traceback
 
+from typing import Literal
+from uuid import UUID
+
 from dotenv import load_dotenv
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query, Request
 from pydantic import BaseModel, Field
+
+from agents import case as case_agent
 
 from services.payroll import (
     get_employees,
@@ -57,20 +62,35 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
 
-@app.get("/")
+
+@app.get(
+    "/",
+    tags=["HR Flow"],
+    summary="기본 화면",
+)
+
 def root():
     return {
         "service": "HR Flow",
         "status": "running"
     }
 
-@app.get("/health")
+@app.get(
+    "/helath",
+    tags=["HR Flow"],
+    summary="서비스 체크",
+)
 def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "service": "HR Flow Agent",
+        "version": "0.1.0"
+    }
+
 
 
 from pydantic import BaseModel
@@ -140,7 +160,11 @@ class CompareRequest(BaseModel):
     ]
 
 
-@app.post("/api/compare")
+@app.get(
+    "/api/compare",
+    tags=["AI Agent"],
+    summary="AI 모델 비교",
+)
 def compare(request: CompareRequest):
 
     return compare_models(
@@ -195,15 +219,6 @@ def evaluation_summary(
         start_date=str(start_date) if start_date else None,
         end_date=str(end_date) if end_date else None
     )
-
-@app.get("/health")
-def health_check():
-    return {
-        "status": "ok",
-        "service": "HR Flow Agent",
-        "version": "0.1.0"
-    }
-
 
 class PayrollRequest(BaseModel):
 
@@ -384,4 +399,333 @@ def payroll_chat(request: PayrollChatRequest):
         raise HTTPException(
             status_code=500,
             detail="급여 답변 생성 중 오류가 발생했습니다.",
+        )
+
+# Case 생성 요청
+class CaseCreateRequest(BaseModel):
+    employee_id: str = Field(
+        min_length=1,
+        max_length=30,
+    )
+
+    case_type: str
+
+    description: str = Field(
+        min_length=1,
+        max_length=4000,
+    )
+
+    agent_type: Literal[
+        "policy",
+        "payroll",
+        "manual",
+    ] = "manual"
+
+    session_id: str | None = None
+    prompt_log_id: UUID | None = None
+
+    title: str | None = Field(
+        default=None,
+        max_length=100,
+    )
+
+
+# Case 상태 변경 요청
+class CaseStatusRequest(BaseModel):
+    new_status: Literal[
+        "reviewing",
+        "approved",
+        "processing",
+        "completed",
+        "rejected",
+    ]
+
+    actor_id: str = Field(
+        min_length=1,
+        max_length=30,
+    )
+
+    actor_type: Literal[
+        "hr",
+        "manager",
+    ] = "hr"
+
+    comment: str | None = Field(
+        default=None,
+        max_length=4000,
+    )
+
+    resolution: str | None = Field(
+        default=None,
+        max_length=4000,
+    )
+
+
+# Case 취소 요청
+class CaseCancelRequest(BaseModel):
+    employee_id: str = Field(
+        min_length=1,
+        max_length=30,
+    )
+
+
+# ========================================
+# Case Agent API
+# ========================================
+
+
+# 로컬 PoC 전용 접근 제한
+def check_case_demo_access(request: Request):
+    enabled = os.getenv(
+        "CASE_DEMO_ENABLED", "false"
+    ).lower() == "true"
+
+    if not enabled:
+        raise HTTPException(
+            status_code=403,
+            detail="Case 테스트 API가 비활성화되어 있습니다.",
+        )
+
+    if not request.client or request.client.host not in (
+        "127.0.0.1",
+        "::1",
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="로컬 테스트 환경에서만 사용할 수 있습니다.",
+        )
+
+
+# 1. Case 유형 조회
+@app.get(
+    "/api/cases/types",
+    tags=["Case Agent"],
+    summary="요청 유형 및 Workflow 조회",
+)
+def case_types_api(request: Request):
+    check_case_demo_access(request)
+
+    return case_agent.get_case_types()
+
+
+# 2. 신규 Case 생성
+@app.post(
+    "/api/cases",
+    tags=["Case Agent"],
+    summary="신규 업무 요청 등록",
+    status_code=201,
+)
+def create_case_api(
+    body: CaseCreateRequest,
+    request: Request,
+):
+    check_case_demo_access(request)
+
+    try:
+        return case_agent.create_case(
+            employee_id=body.employee_id,
+            case_type=body.case_type,
+            description=body.description,
+            agent_type=body.agent_type,
+            session_id=body.session_id,
+            prompt_log_id=(
+                str(body.prompt_log_id)
+                if body.prompt_log_id
+                else None
+            ),
+            title=body.title,
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e),
+        )
+
+    except Exception:
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Case 생성에 실패했습니다.",
+        )
+
+
+# 3. 직원별 Case 목록 조회
+@app.get(
+    "/api/cases",
+    tags=["Case Agent"],
+    summary="직원별 업무 요청 목록 조회",
+)
+def get_cases_api(
+    request: Request,
+    employee_id: str = Query(...),
+    status: str | None = None,
+    case_type: str | None = None,
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    check_case_demo_access(request)
+
+    try:
+        return case_agent.get_cases(
+            employee_id=employee_id,
+            status=status,
+            case_type=case_type,
+            limit=limit,
+            offset=offset,
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e),
+        )
+
+    except Exception:
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Case 목록 조회에 실패했습니다.",
+        )
+
+
+# 4. Case 상세 조회
+@app.get(
+    "/api/cases/{case_id}",
+    tags=["Case Agent"],
+    summary="업무 요청 상세 조회",
+)
+def get_case_api(
+    case_id: UUID,
+    request: Request,
+    employee_id: str = Query(...),
+):
+    check_case_demo_access(request)
+
+    try:
+        return case_agent.get_case(
+            case_id=str(case_id),
+            employee_id=employee_id,
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e),
+        )
+
+    except Exception:
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Case 상세 조회에 실패했습니다.",
+        )
+
+
+# 5. Case 처리 이력 조회
+@app.get(
+    "/api/cases/{case_id}/history",
+    tags=["Case Agent"],
+    summary="업무 요청 처리 이력 조회",
+)
+def case_history_api(
+    case_id: UUID,
+    request: Request,
+    employee_id: str = Query(...),
+):
+    check_case_demo_access(request)
+
+    try:
+        return case_agent.get_case_history(
+            case_id=str(case_id),
+            employee_id=employee_id,
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e),
+        )
+
+    except Exception:
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="처리 이력 조회에 실패했습니다.",
+        )
+
+
+# 6. 담당자 처리 상태 변경
+@app.patch(
+    "/api/cases/{case_id}/status",
+    tags=["Case Agent"],
+    summary="담당자 처리 상태 변경 (테스트)",
+)
+def update_case_status_api(
+    case_id: UUID,
+    body: CaseStatusRequest,
+    request: Request,
+):
+    check_case_demo_access(request)
+
+    try:
+        return case_agent.update_case_status(
+            case_id=str(case_id),
+            new_status=body.new_status,
+            actor_id=body.actor_id,
+            actor_type=body.actor_type,
+            comment=body.comment,
+            resolution=body.resolution,
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e),
+        )
+
+    except Exception:
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="처리 상태 변경에 실패했습니다.",
+        )
+
+
+# 7. 직원 요청 취소
+@app.post(
+    "/api/cases/{case_id}/cancel",
+    tags=["Case Agent"],
+    summary="직원 업무 요청 취소",
+)
+def cancel_case_api(
+    case_id: UUID,
+    body: CaseCancelRequest,
+    request: Request,
+):
+    check_case_demo_access(request)
+
+    try:
+        return case_agent.cancel_case(
+            case_id=str(case_id),
+            employee_id=body.employee_id,
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e),
+        )
+
+    except Exception:
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Case 취소에 실패했습니다.",
         )
