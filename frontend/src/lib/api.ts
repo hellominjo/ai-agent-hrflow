@@ -1,10 +1,33 @@
-
 import type { PolicyResponse } from "@/types/policy";
 
 const API_URL = (
   process.env.AGENT_API_URL ||
   "http://localhost:8000"
-).replace(/\/$/, "");
+).replace(/\/+$/, "");
+
+const EMPLOYEE_ID = process.env.EMPLOYEE_ID || "";
+
+// ==========================================
+// Session ID 관리
+// ==========================================
+
+export function getSessionId(): string {
+  const storageKey = "hrflow_session_id";
+
+  let sessionId = sessionStorage.getItem(storageKey);
+
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+
+    sessionStorage.setItem(storageKey, sessionId);
+  }
+
+  return sessionId;
+}
+
+// ==========================================
+// Policy Agent API
+// ==========================================
 
 export async function askHR(
   question: string
@@ -19,6 +42,8 @@ export async function askHR(
       },
       body: JSON.stringify({
         question,
+        employee_id: EMPLOYEE_ID,
+        session_id: getSessionId(),
       }),
       cache: "no-store",
     }

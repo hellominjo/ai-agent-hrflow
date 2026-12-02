@@ -1,0 +1,23 @@
+[
+  {
+    "employee_id": "EMP001",
+    "name": "김민준",
+    "department": "서비스기획팀",
+    "position": "매니저",
+    "employment_type": "정규직"
+  },
+  {
+    "employee_id": "EMP002",
+    "name": "이서연",
+    "department": "개발팀",
+    "position": "책임",
+    "employment_type": "정규직"
+  },
+  {
+    "employee_id": "EMP003",
+    "name": "박지훈",
+    "department": "경영지원팀",
+    "position": "매니저",
+    "employment_type": "정규직"
+  }
+]
