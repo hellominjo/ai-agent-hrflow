@@ -163,7 +163,7 @@ class CompareRequest(BaseModel):
 @app.get(
     "/api/compare",
     tags=["AI Agent"],
-    summary="AI 모델 비교",
+    summary="AI 모델 비교 체크",
 )
 def compare(request: CompareRequest):
 
@@ -473,27 +473,31 @@ class CaseCancelRequest(BaseModel):
 # Case Agent API
 # ========================================
 
-
 # 로컬 PoC 전용 접근 제한
 def check_case_demo_access(request: Request):
     enabled = os.getenv(
-        "CASE_DEMO_ENABLED", "false"
-    ).lower() == "true"
+        "CASE_DEMO_ENABLED", "false").lower() == "true"
 
     if not enabled:
         raise HTTPException(
             status_code=403,
             detail="Case 테스트 API가 비활성화되어 있습니다.",
-        )
+    )
 
-    if not request.client or request.client.host not in (
-        "127.0.0.1",
-        "::1",
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="로컬 테스트 환경에서만 사용할 수 있습니다.",
-        )
+    allow_remote = (
+        os.getenv("CASE_REMOTE_ENABLED", "false").lower()
+        == "true"
+    )
+
+    if not allow_remote:
+        if not request.client or request.client.host not in (
+            "127.0.0.1",
+            "::1",
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="로컬 테스트 환경에서만 사용할 수 있습니다.",
+            )
 
 
 # 1. Case 유형 조회

@@ -34,7 +34,10 @@ export default function AgentLayout({
 
       {showEmployee && <EmployeeInfo />}
 
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <main className="flex w-full min-w-0 max-w-full
+                 min-h-0 flex-1 flex-col
+                 items-stretch self-stretch
+                 overflow-hidden">
         {children}
       </main>
 

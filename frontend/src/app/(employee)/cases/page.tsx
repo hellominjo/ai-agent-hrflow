@@ -148,11 +148,13 @@ export default function CasesPage() {
       subtitle="Case Agent · 업무 요청 및 처리 현황"
       onRefresh={loadData}
     >
-      <div
-        className="flex w-full min-w-0 flex-nowrap
-                   gap-1.5 overflow-x-auto scrollbar-hide py-3"
-      >
-        <div className="space-y-3">
+      <div className="box-border w-full min-w-0 max-w-full
+                  min-h-0 flex-1 self-stretch
+                  overflow-x-hidden overflow-y-auto
+                  bg-[#f8f7fc] px-3 py-3">
+
+        <div className="flex w-full min-w-0
+                        flex-col items-stretch gap-3">
 
           {/* 성공 안내 */}
           {message && (
@@ -179,14 +181,6 @@ export default function CasesPage() {
                 <AlertCircle size={15} />
                 {error}
               </div>
-
-              <button
-                type="button"
-                onClick={loadData}
-                className="mt-2 text-xs font-medium text-red-600"
-              >
-                다시 시도
-              </button>
             </div>
           )}
 

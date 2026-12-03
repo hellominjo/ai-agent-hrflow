@@ -1226,3 +1226,40 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+.hr-mobile.agent-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.hr-mobile.agent-layout > main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: stretch;
+  flex: 1 1 0%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hr-mobile.agent-layout > main > div {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
