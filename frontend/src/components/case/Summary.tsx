@@ -72,7 +72,7 @@ export default function CaseSummary({
   }
 
   return (
-    <section className="space-y-2">
+    <section className="space-y-2 px-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-slate-700 ml-1">
           나의 요청 현황

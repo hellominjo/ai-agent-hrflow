@@ -151,7 +151,7 @@ export default function CasesPage() {
       <div className="box-border w-full min-w-0 max-w-full
                   min-h-0 flex-1 self-stretch
                   overflow-x-hidden overflow-y-auto
-                  bg-[#f8f7fc] px-3 py-3">
+                  bg-[#f8f7fc] pb-3">
 
         <div className="flex w-full min-w-0
                         flex-col items-stretch gap-3">
@@ -217,7 +217,7 @@ export default function CasesPage() {
               />
 
               {/* 요청 목록 */}
-              <div className="space-y-2">
+              <div className="space-y-2 px-3">
                 {filteredCases.length > 0 ? (
                   filteredCases.map((item) => (
                     <CaseCard

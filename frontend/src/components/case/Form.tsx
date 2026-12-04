@@ -59,7 +59,7 @@ export default function CaseForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white pb-3 border-b border-[#e5e1f4]"
+      className="bg-white px-3 py-3 border-b border-[#e5e1f4]"
     >
       {/* 요청 유형 */}
     <div className="flex w-full min-w-0 flex-nowrap
