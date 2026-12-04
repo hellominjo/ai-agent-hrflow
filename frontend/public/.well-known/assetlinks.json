@@ -1,14 +1,8 @@
-[
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "app.zerofound.hrflow",
-      "sha256_cert_fingerprints": [
-        "F6:63:A2:83:48:39:2D:0A:A9:27:DC:9F:6F:32:47:1D:9A:30:DE:0D:98:C3:9D:67:72:F4:39:B0:5A:76:A7:45"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.zerofound.hrflow",
+        "sha256_cert_fingerprints": ["E4:35:5E:5C:BC:C4:97:4B:AB:DF:CB:92:B7:E0:3B:87:E1:7A:64:87:0B:70:05:3B:FB:F9:97:59:A7:EA:2E:6D"]
+      }
+    }]
