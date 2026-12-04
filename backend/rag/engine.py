@@ -39,7 +39,7 @@ def ask_hr(question: str):
 
     if not documents:
         return {
-            "answer": "관련 인사규정을 찾을 수 없습니다.",
+            "answer": "관련 규정을 찾을 수 없습니다.",
             "sources": []
         }
 
