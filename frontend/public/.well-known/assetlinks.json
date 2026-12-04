@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "app.zerofound.hrflow",
-        "sha256_cert_fingerprints": ["E4:35:5E:5C:BC:C4:97:4B:AB:DF:CB:92:B7:E0:3B:87:E1:7A:64:87:0B:70:05:3B:FB:F9:97:59:A7:EA:2E:6D"]
+        "sha256_cert_fingerprints": ["D2:F2:E1:20:C2:1A:B7:7C:F2:EB:3A:6E:64:D6:CF:98:B1:0E:8C:DC:7A:58:5D:0E:7B:71:D2:51:C5:E1:13:C0"]
       }
     }]

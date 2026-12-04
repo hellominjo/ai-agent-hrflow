@@ -167,7 +167,7 @@ export default function PolicyChat() {
                 size={16}
                 className="animate-spin"
               />
-              관련 인사규정을 검색하고 있습니다.
+              관련 규정을 검색하고 있습니다.
             </div>
 
           </div>

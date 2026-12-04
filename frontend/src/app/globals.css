@@ -1291,3 +1291,19 @@ body {
     font-size: 16px !important;
   }
 }
+
+/* 스플래시 */
+#splash-screen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    background: #5545D9;
+    z-index: 99999;
+}
+
+#splash-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

@@ -48,7 +48,7 @@ export default function ChatBubble({
         {!!message.sources?.length && (
           <section className="hr-answer-section">
 
-            <h4>근거</h4>
+            <h4>참고자료</h4>
 
             <div className="hr-source-list">
               {message.sources.map((source, index) => (
