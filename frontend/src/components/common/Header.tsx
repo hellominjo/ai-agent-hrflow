@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Diamond, Settings } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const API_URL = (
   process.env.AGENT_API_URL ||
@@ -13,6 +14,7 @@ const EMPLOYEE_ID = process.env.EMPLOYEE_ID || "";
 
 export default function Header() {
   const [showSettings, setShowSettings] = useState(false);
+  const pathname = usePathname();
 
   return (
     <>
@@ -40,6 +42,22 @@ export default function Header() {
           <Settings size={18} />
         </button>
       </header>
+
+      {pathname === "/home" && (
+        <section className="hr-policy-hero">
+          <h1>
+            규정을 찾는 챗봇이 아니라,
+            <br />
+            업무를 끝내는 Agent
+          </h1>
+
+          <p>
+            인사규정 질문에 근거를 들어 답하고,
+            급여 변동을 설명하고, 요청서를 만들어
+            승인까지 연결합니다.
+          </p>
+        </section>
+      )}
 
       {/* 연결 설정 */}
       {showSettings && (

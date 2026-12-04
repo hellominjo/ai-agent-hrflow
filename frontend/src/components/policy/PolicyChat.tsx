@@ -97,7 +97,7 @@ export default function PolicyChat() {
 
       setError(
         "답변을 가져오지 못했습니다. " +
-        "Backend 연결 상태를 확인해주세요."
+        "API 연결 상태를 확인해주세요."
       );
 
     } finally {
@@ -109,21 +109,7 @@ export default function PolicyChat() {
   };
 
   return (
-    <section className="hr-policy-chat">
-
-      {/* Agent Header */}
-      <header className="hr-agent-header">
-
-        <div className="hr-agent-icon">
-          <BookOpen size={17} />
-        </div>
-
-        <div>
-          <h2>인사규정 Q&A</h2>
-          <p>Policy Agent · RAG 규정 검색</p>
-        </div>
-
-      </header>
+    <section className="hr-policy-chat">     
 
       {/* Chat Messages */}
       <div

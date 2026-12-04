@@ -1,7 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { ChevronLeft, RefreshCw } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { 
+  ChevronLeft, 
+  BookOpen,
+  RefreshCw 
+} from "lucide-react";
 
 interface Props {
   title: string;
@@ -15,6 +19,7 @@ export default function PageHeader({
   onRefresh,
 }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
 
   return (
     <div className="flex min-h-[68px] shrink-0
@@ -22,18 +27,24 @@ export default function PageHeader({
                     border-b border-[#e5e1f4]
                     bg-white px-3 py-3">
 
-      {/* 뒤로가기 */}
-      <button
-        type="button"
-        onClick={() => router.back()}
-        aria-label="뒤로가기"
-        className="flex h-9 w-9 shrink-0
-                   items-center justify-center
-                   rounded-xl border border-[#e5e1f4]
-                   bg-white text-[#5949df]"
-      >
-        <ChevronLeft size={18} />
-      </button>
+      {/* Agent Header */}
+      {pathname === "/home" ? (
+        <div className="hr-agent-icon p-2">
+          <BookOpen size={17} />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => router.back()}
+          aria-label="뒤로가기"
+          className="flex h-9 w-9 shrink-0
+                     items-center justify-center
+                     rounded-xl border border-[#e5e1f4]
+                     bg-white text-[#5949df]"
+        >
+          <ChevronLeft size={18} />
+        </button>
+      )}
 
       {/* 화면 제목 및 Subtitle */}
       <div className="min-w-0 flex-1">

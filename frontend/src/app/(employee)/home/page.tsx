@@ -1,24 +1,18 @@
 
 "use client";
 
-import PolicyHero from "@/components/policy/Hero";
-import PolicyChat from "@/components/policy/PolicyChat";
+import AgentLayout from "@/components/common/AgentLayout";
 
-import Header from "@/components/common/Header";
-import BottomNav from "@/components/common/BottomNav";
+import PolicyChat from "@/components/policy/PolicyChat";
 
 export default function HomePage() {
   return (
-    <main className="hr-mobile hr-home">
 
-      <Header />
-
-      <PolicyHero />
-
-      <PolicyChat />
-
-      <BottomNav />
-
-    </main>
+       <AgentLayout
+          title="인사규정 Q&A"
+          subtitle="Policy Agent · RAG 규정 검색"
+        >
+          <PolicyChat />
+      </AgentLayout>
   );
 }

@@ -905,7 +905,6 @@ body {
 }
 
 /* Chat Input */
-
 .hr-chat-input {
   display: flex;
   align-items: center;
@@ -924,7 +923,7 @@ body {
   outline: none;
   background: #ffffff;
   color: #111827;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .hr-chat-input input:focus {
@@ -1262,4 +1261,14 @@ body {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+
+/* 모바일 입력 필드 자동 확대 방지 */
+@media screen and (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }

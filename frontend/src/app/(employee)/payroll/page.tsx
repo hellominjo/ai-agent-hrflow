@@ -453,7 +453,7 @@ export default function PayrollPage() {
         <section className="w-full min-w-0 max-w-full shrink-0 overflow-hidden border-t border-[#e4e1f1] bg-white">
 
           {/* 추천 질문 */}
-          <div className="payroll-quick-questions scrollbar-hide flex w-full min-w-0 max-w-full flex-nowrap gap-2 overflow-x-auto px-2 py-3">
+          <div className="hr-quick-questions">
 
             {suggestions.map((item) => (
 
@@ -478,9 +478,8 @@ export default function PayrollPage() {
           {/* 질문 입력창 */}
           <form
             onSubmit={handleSubmit}
-            className="flex w-full min-w-0 items-center gap-2 px-2 pb-3 pt-1"
+            className="hr-chat-input"
           >
-
             <input
               value={question}
               onChange={(e) =>
@@ -493,7 +492,6 @@ export default function PayrollPage() {
                 !employee ||
                 employeeLoading
               }
-              className="h-11 min-w-0 flex-1 rounded-xl border border-[#ded9f4] bg-white px-3 text-xs outline-none placeholder:text-slate-400 focus:border-[#5949df] disabled:bg-slate-50"
             />
 
             {/* 전송 버튼 */}

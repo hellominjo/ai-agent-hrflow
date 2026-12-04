@@ -97,7 +97,7 @@ export default function PolicyChat() {
 
       setError(
         "답변을 가져오지 못했습니다. " +
-        "Backend 연결 상태를 확인해주세요."
+        "API 연결 상태를 확인해주세요."
       );
 
     } finally {

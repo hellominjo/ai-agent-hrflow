@@ -145,7 +145,7 @@ export default function CasesPage() {
   return (
     <AgentLayout
       title="내 Case"
-      subtitle="Case Agent · 업무 요청 및 처리 현황"
+      subtitle="Case Agent · 업무 요청 및 현황"
       onRefresh={loadData}
     >
       <div className="box-border w-full min-w-0 max-w-full

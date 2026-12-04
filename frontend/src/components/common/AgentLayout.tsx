@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 
 import Header from "@/components/common/Header";
 import PageHeader from "@/components/common/PageHeader";
@@ -22,6 +23,8 @@ export default function AgentLayout({
   onRefresh,
   showEmployee = true,
 }: Props) {
+  const pathname = usePathname();
+
   return (
     <div className="hr-mobile agent-layout">
       <Header />
@@ -32,7 +35,7 @@ export default function AgentLayout({
         onRefresh={onRefresh}
       />
 
-      {showEmployee && <EmployeeInfo />}
+      {showEmployee && pathname !== "/home" && <EmployeeInfo />}
 
       <main className="flex w-full min-w-0 max-w-full
                  min-h-0 flex-1 flex-col
