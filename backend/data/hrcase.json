@@ -1,6 +1,6 @@
 {
   "attendance": {
-    "title": "근태 수정",
+    "title": "근태 수정 요청",
     "department": "인사팀",
     "approval_required": true,
     "workflow": [
@@ -12,7 +12,7 @@
     ]
   },
   "certificate": {
-    "title": "증명서 발급",
+    "title": "증명서 발급 요청",
     "department": "인사팀",
     "approval_required": false,
     "workflow": [

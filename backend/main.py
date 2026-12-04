@@ -13,6 +13,8 @@ from fastapi import HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from agents import case as case_agent
+from agents.policy import chat_policy
+from agents.payroll import explain_payroll
 
 from services.payroll import (
     get_employees,
@@ -20,8 +22,6 @@ from services.payroll import (
     get_payroll,
     get_payroll_months
 )
-
-from agents.payroll import explain_payroll
 
 from services.logger import (
     start_prompt_log,
@@ -70,7 +70,7 @@ app.add_middleware(
 @app.get(
     "/",
     tags=["HR Flow"],
-    summary="기본 화면",
+    summary="메인",
 )
 
 def root():
@@ -82,7 +82,7 @@ def root():
 @app.get(
     "/helath",
     tags=["HR Flow"],
-    summary="서비스 체크",
+    summary="서비스 확인",
 )
 def health():
     return {
@@ -103,7 +103,11 @@ class ChatRequest(BaseModel):
     session_id: str | None = None
 
 
-@app.post("/api/policy/chat")
+@app.post(
+    "/api/policy/chat",
+    tags=["Policy Agent"],
+    summary="인사규정 문의",
+)
 def chat(request: ChatRequest):
 
     # STEP 1. Prompt Log 생성
@@ -116,10 +120,16 @@ def chat(request: ChatRequest):
 
     try:
 
-        # STEP 2. Policy Agent 실행
-        result = ask_hr(request.question)
+        # STEP 2. RAG 규정 답변 생성
+        rag_result = ask_hr(request.question)
 
-        # STEP 3. 성공 로그 업데이트
+        # STEP 3. Policy Agent 실행
+        result = chat_policy(
+            question=request.question,
+            rag_result=rag_result,
+        )
+
+        # STEP 4. 성공 로그 업데이트
         complete_prompt_log(
             log=log,
             response=result.get("answer", ""),
@@ -139,7 +149,7 @@ def chat(request: ChatRequest):
 
     except Exception as e:
 
-        # STEP 4. 실패 로그 업데이트
+        # STEP 5. 실패 로그 업데이트
         fail_prompt_log(log, e)
 
         traceback.print_exc()
@@ -162,8 +172,8 @@ class CompareRequest(BaseModel):
 
 @app.get(
     "/api/compare",
-    tags=["AI Agent"],
-    summary="AI 모델 비교 체크",
+    tags=["Model Evaluation"],
+    summary="AI 모델 비교",
 )
 def compare(request: CompareRequest):
 
@@ -184,8 +194,11 @@ from evaluation.repository import (
     get_evaluation_summary
 )
 
-
-@app.get("/api/evaluations")
+@app.get(
+    "/api/evaluations",
+    tags=["Model Evaluation"],
+    summary="AI 모델 평가",
+)
 def evaluation_history(
     model_name: Optional[str] = None,
     model_type: Optional[str] = None,
@@ -205,8 +218,11 @@ def evaluation_history(
         )
     }
 
-
-@app.get("/api/evaluations/summary")
+@app.get(
+    "/api/evaluations/summary",
+    tags=["Model Evaluation"],
+    summary="AI 모델 비교 결과",
+)
 def evaluation_summary(
     model_name: Optional[str] = None,
     model_type: Optional[str] = None,
@@ -235,14 +251,20 @@ class PayrollRequest(BaseModel):
         pattern=r"^\d{4}-(0[1-9]|1[0-2])$"
     )
 
-
-@app.get("/api/employees")
+@app.get(
+    "/api/employees",
+    tags=["HR Flow"],
+    summary="직원 정보",
+)
 def employees():
 
     return get_employees()
 
-
-@app.get("/api/employees/{employee_id}")
+@app.get(
+    "/api/employees/{employee_id}",
+    tags=["HR Flow"],
+    summary="직원 상세 조회",
+)
 def employee_detail(employee_id: str):
 
     try:
@@ -254,8 +276,11 @@ def employee_detail(employee_id: str):
             detail=str(e)
         )
 
-
-@app.get("/api/payroll/{employee_id}/months")
+@app.get(
+   "/api/payroll/{employee_id}/months",
+    tags=["Payroll Agent"],
+    summary="월별 급여 조회",
+)
 def payroll_months(employee_id: str):
 
     try:
@@ -271,7 +296,11 @@ def payroll_months(employee_id: str):
         )
 
 
-@app.get("/api/payroll/{employee_id}/{month}")
+@app.get(
+   "/api/payroll/{employee_id}/{month}",
+    tags=["Payroll Agent"],
+    summary="급여 내역 상세 조회",
+)
 def payroll_detail(employee_id: str, month: str):
 
     try:
@@ -283,8 +312,11 @@ def payroll_detail(employee_id: str, month: str):
             detail=str(e)
         )
 
-
-@app.post("/api/payroll/explain")
+@app.post(
+   "/api/payroll/explain",
+    tags=["Payroll Agent"],
+    summary="급여 내역 설명",
+)
 def payroll_explain(request: PayrollRequest):
 
     if request.previous_month >= request.current_month:
@@ -339,7 +371,11 @@ class PayrollChatRequest(BaseModel):
 
     session_id: str | None = None
 
-@app.post("/api/payroll/chat")
+@app.post(
+   "/api/payroll/chat",
+    tags=["Payroll Agent"],
+    summary="급여 명세서 문의",
+)
 def payroll_chat(request: PayrollChatRequest):
 
     # STEP 1. Prompt Log 생성

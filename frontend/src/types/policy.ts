@@ -18,7 +18,7 @@ export interface PolicySource {
 export interface PolicyResponse {
   answer: string;
   sources?: PolicySource[];
-  next_action?: string;
+  next_action?: NextAction | null;
 }
 
 export interface ChatMessage {
@@ -26,5 +26,10 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   sources?: PolicySource[];
-  nextAction?: string;
+  nextAction?: NextAction | null;
+}
+
+export interface NextAction {
+  label: string;
+  url: string;
 }

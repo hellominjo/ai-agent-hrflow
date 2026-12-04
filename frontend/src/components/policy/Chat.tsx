@@ -1,8 +1,11 @@
 
+import Link from "next/link";
+
 import type { ChatMessage } from "@/types/policy";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
 
 import { normalizeMarkdown } from "@/lib/markdown";
 
@@ -86,11 +89,13 @@ export default function ChatBubble({
           </section>
         )}
 
-        {message.nextAction && (
-          <section className="hr-answer-section">
-            <h4>다음 행동</h4>
-            <p>{message.nextAction}</p>
-          </section>
+       {message.nextAction && (
+          <Link
+            href={message.nextAction.url}
+            className="hr-next-action"
+          >
+            {message.nextAction.label}
+          </Link>
         )}
 
       </div>

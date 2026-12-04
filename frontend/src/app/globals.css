@@ -1307,3 +1307,37 @@ body {
     height: 100%;
     object-fit: cover;
 }
+
+/* 신청하기 버튼 */
+
+.hr-next-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+
+  background: #ffffff;
+  border: 1px solid #ddd8f0;
+  border-radius: 10px;
+
+  color: #5949df;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.hr-next-action:hover {
+  background-color: #f8f7ff;
+}
+
+.hr-next-action:active {
+  background-color: #eeebfc;
+}
