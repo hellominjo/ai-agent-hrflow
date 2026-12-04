@@ -12,7 +12,11 @@ const API_URL = (
 
 const EMPLOYEE_ID = process.env.EMPLOYEE_ID || "";
 
-export default function Header() {
+interface Props {
+  showPolicyHero?: boolean;
+}
+
+export default function Header({ showPolicyHero = true }: Props) {
   const [showSettings, setShowSettings] = useState(false);
   const pathname = usePathname();
 
@@ -44,7 +48,10 @@ export default function Header() {
       </header>
 
       {pathname === "/home" && (
-        <section className="hr-policy-hero">
+        <section
+          aria-hidden={!showPolicyHero}
+          className={`hr-policy-hero${showPolicyHero ? "" : " is-hidden"}`}
+        >
           <h1>
             규정을 찾는 챗봇이 아니라,
             <br />

@@ -581,6 +581,8 @@ body {
 
 .hr-policy-hero {
   flex-shrink: 0;
+  max-height: 320px;
+  overflow: hidden;
   padding: 18px 20px 20px;
 
   background: linear-gradient(
@@ -591,6 +593,18 @@ body {
   );
 
   color: #ffffff;
+  opacity: 1;
+  transition:
+    max-height 350ms ease,
+    opacity 250ms ease,
+    padding 350ms ease;
+}
+
+.hr-policy-hero.is-hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
 }
 
 .hr-policy-hero h1 {
@@ -611,8 +625,13 @@ body {
   word-break: keep-all;
 }
 
-/* Policy Agent */
+@media (prefers-reduced-motion: reduce) {
+  .hr-policy-hero {
+    transition: none;
+  }
+}
 
+/* Policy Agent */
 .hr-policy-chat {
   flex: 1;
   min-height: 0;

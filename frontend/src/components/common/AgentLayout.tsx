@@ -14,6 +14,7 @@ interface Props {
   children: ReactNode;
   onRefresh?: () => void;
   showEmployee?: boolean;
+  showPolicyHero?: boolean;
 }
 
 export default function AgentLayout({
@@ -22,12 +23,13 @@ export default function AgentLayout({
   children,
   onRefresh,
   showEmployee = true,
+  showPolicyHero = true,
 }: Props) {
   const pathname = usePathname();
 
   return (
     <div className="hr-mobile agent-layout">
-      <Header />
+      <Header showPolicyHero={showPolicyHero} />
 
       <PageHeader
         title={title}

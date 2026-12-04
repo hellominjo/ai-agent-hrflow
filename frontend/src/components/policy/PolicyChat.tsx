@@ -25,7 +25,11 @@ const quickQuestions = [
   "경조사 지원 기준은?",
 ];
 
-export default function PolicyChat() {
+interface Props {
+  onFirstQuestion: () => void;
+}
+
+export default function PolicyChat({ onFirstQuestion }: Props) {
 
   const [question, setQuestion] = useState("");
 
@@ -36,7 +40,15 @@ export default function PolicyChat() {
   const [error, setError] = useState("");
 
   const pending = useRef(false);
+  const firstQuestionStarted = useRef(false);
   const chatContainer = useRef<HTMLDivElement>(null);
+
+  const markFirstQuestionStarted = () => {
+    if (firstQuestionStarted.current) return;
+
+    firstQuestionStarted.current = true;
+    onFirstQuestion();
+  };
 
   useEffect(() => {
     const container = chatContainer.current;
@@ -69,6 +81,7 @@ export default function PolicyChat() {
       ...prev,
       userMessage,
     ]);
+    markFirstQuestionStarted();
 
     setQuestion("");
     setError("");
@@ -200,9 +213,9 @@ export default function PolicyChat() {
           aria-label="인사규정 질문"
           placeholder="궁금한 인사규정을 질문하세요."
           value={question}
-          onChange={(e) =>
-            setQuestion(e.target.value)
-          }
+          onChange={(e) => {
+            setQuestion(e.target.value);
+          }}
           maxLength={4000}
           disabled={loading}
         />
