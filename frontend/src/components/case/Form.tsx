@@ -59,12 +59,12 @@ export default function CaseForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white px-3"
+      className="bg-white pb-3 border-b border-[#e5e1f4]"
     >
       {/* 요청 유형 */}
     <div className="flex w-full min-w-0 flex-nowrap
                     gap-1.5 overflow-x-auto
-                    scrollbar-hide">
+                    scrollbar-hide ml-1">
     {types.map((type) => {
         const active = selected === type.case_type;
 
@@ -108,7 +108,7 @@ export default function CaseForm({
                    bg-white p-3 text-sm
                    text-slate-700 outline-none
                    placeholder:text-slate-400
-                   focus:border-[#5949df]"
+                   focus:border-[#5949df] mx-1"
       />
 
       {error && (
@@ -125,7 +125,7 @@ export default function CaseForm({
                    justify-center gap-2 rounded-xl
                    bg-[#5949df] py-3 text-sm
                    font-semibold text-white
-                   disabled:opacity-50"
+                   disabled:opacity-50 mx-1"
       >
         {submitting && (
           <Loader2
