@@ -5,17 +5,17 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "HR FLOW AI Agent",
     short_name: "HR FLOW",
-
-    description:
-      "인사 규정과 급여, 요청을 하나로 연결하는 AI Agent",
+    description: "인사 규정과 급여, 요청을 하나로 연결하는 AI Agent",
 
     start_url: "/",
     scope: "/",
 
-    display: "standalone",
+    display: "fullscreen",
+    display_override: ["fullscreen", "standalone"],
+
     orientation: "portrait",
 
-    background_color: "#ffffff",
+    background_color: "#40358e",
     theme_color: "#5949df",
 
     lang: "ko",
